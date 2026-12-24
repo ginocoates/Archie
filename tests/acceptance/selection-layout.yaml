@@ -1,0 +1,53 @@
+format: archie-model
+version: 1
+theme: archie-light-1
+name: Selection layout
+focalSystem: platform
+elements:
+  - { id: platform, kind: system, name: Order platform, responsibility: Handles orders }
+  - { id: a, kind: system, name: A, responsibility: Collects requests }
+  - { id: b, kind: system, name: B, responsibility: Processes requests }
+  - { id: c, kind: system, name: C, responsibility: Exports records }
+  - { id: app-a, kind: container, name: Application A, responsibility: Collects requests }
+  - { id: app-b, kind: container, name: Application B, responsibility: Processes requests }
+  - { id: app-c, kind: container, name: Application C, responsibility: Exports records }
+relationships:
+  - { id: sends, source: a, target: c, label: Sends a request }
+diagrams:
+  - id: context
+    kind: context
+    title: System context
+    placements:
+      - { element: platform, x: 520, y: 190 }
+    relationships: []
+  - id: containers-platform
+    kind: container
+    title: Order platform containers
+    scope: { element: platform }
+    placements:
+      - { element: app-a, x: 70, y: 100, size: { width: 120, height: 90 } }
+      - { element: app-b, x: 100, y: 240, size: { width: 160, height: 90 } }
+      - { element: app-c, x: 80, y: 380, size: { width: 100, height: 90 } }
+    relationships: []
+  - id: move
+    kind: landscape
+    title: Move
+    placements:
+      - { element: a, x: 10, y: 20 }
+      - { element: b, x: 50, y: 40 }
+      - { element: c, x: 180, y: 80 }
+    relationships: [sends]
+  - id: distribution
+    kind: landscape
+    title: Distribution
+    placements:
+      - { element: app-a, x: 90, y: 190, size: { width: 120, height: 90 } }
+      - { element: app-b, x: 280, y: 190, size: { width: 120, height: 90 } }
+      - { element: app-c, x: 560, y: 190, size: { width: 120, height: 90 } }
+    relationships: []
+  - id: unchanged
+    kind: landscape
+    title: Unchanged
+    placements:
+      - { element: a, x: 450, y: 310 }
+    relationships: []

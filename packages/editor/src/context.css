@@ -1,0 +1,1705 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: dark;
+  /* Defaults match the charcoal-amber theme (themes.ts) so first paint needs
+     no JS; data-theme on the editor root overrides them per palette. */
+  --archie-paper: #15181e;
+  --archie-panel: #22262e;
+  --archie-surface: #292e37;
+  --archie-hover: #493829;
+  --archie-line: #4d5664;
+  --archie-ink: #f4f0e9;
+  --archie-muted: #c0b9af;
+  --archie-accent: #f0b86c;
+  --archie-accent-hover: #f0b86c;
+  --archie-accent-ink: #241a11;
+  --archie-focus: #f0b86c;
+  --archie-card: #292e37;
+  --archie-card-person: #493829;
+  --archie-note-paper: #3d3529;
+  --archie-warn: #4d3b17;
+  --archie-danger: #e78b6f;
+  --archie-backdrop: #000000aa;
+}
+.workspace {
+  background: var(--archie-paper);
+  color: var(--archie-ink);
+  min-height: 100vh;
+}
+body {
+  margin: 0;
+  background: var(--archie-paper);
+  color: var(--archie-ink);
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0 0 0.75rem;
+}
+h1 {
+  font-size: 1.5rem;
+}
+h2 {
+  font-size: 1.18rem;
+}
+h3 {
+  font-size: 1rem;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  min-height: 36px;
+  border-radius: 5px;
+  background: var(--archie-surface);
+  border: 1px solid var(--archie-line);
+  padding: 5px 12px;
+  cursor: pointer;
+}
+button:hover:not(:disabled) {
+  background: var(--archie-hover);
+}
+button.primary,
+button[aria-current="page"] {
+  background: var(--archie-accent);
+  color: var(--archie-accent-ink);
+  border-color: var(--archie-accent);
+}
+button.primary:hover:not(:disabled) {
+  background: var(--archie-accent-hover);
+}
+button:disabled {
+  opacity: 0.58;
+  cursor: default;
+}
+:focus-visible {
+  outline: 3px solid var(--archie-focus);
+  outline-offset: 2px;
+}
+.entry {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+}
+.entry-content h1 {
+  font-size: 3.5rem;
+  letter-spacing: -0.06em;
+  margin-bottom: 24px;
+}
+.entry-content button + button {
+  margin-left: 8px;
+}
+.editor-header {
+  background: var(--archie-surface);
+  border-bottom: 1px solid var(--archie-line);
+}
+.editor-header .wordmark {
+  margin-inline-end: 8px;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+  color: var(--archie-ink);
+}
+.editor-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 3px 12px;
+  border-top: 1px solid var(--archie-line);
+  overflow-x: auto;
+}
+.editor-toolbar [role="group"] {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  padding-inline-end: 8px;
+  border-inline-end: 1px solid var(--archie-line);
+}
+.editor-toolbar [role="group"]:last-child {
+  padding-inline-end: 0;
+  border-inline-end: 0;
+}
+.editor-toolbar :is(button, select) {
+  min-height: 27px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background-color: transparent;
+  color: var(--archie-ink);
+}
+.editor-toolbar button {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  padding: 0;
+}
+.editor-toolbar select {
+  padding: 0 2px;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.editor-toolbar :is(button, select):hover:not(:disabled) {
+  background-color: var(--archie-hover);
+}
+.editor-toolbar button[aria-pressed="true"] {
+  background-color: var(--archie-hover);
+  border-color: var(--archie-accent);
+  color: var(--archie-accent);
+}
+.editor-toolbar button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+.editor-toolbar :is(button, select):focus-visible {
+  outline-offset: -2px;
+}
+.editor-toolbar svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.file-actions,
+.actions,
+.tools {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.file-actions {
+  margin-left: auto;
+}
+/* Workspace shell: viewport-height column flex container so the status
+   bar reserves real layout space instead of overlaying the canvas
+   (Gino, 9 Dec 2026). Direct children (menu, header, footer) don't
+   shrink; the editor scrolls in the space between them. */
+.workspace {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 0;
+}
+.workspace > * {
+  flex-shrink: 0;
+}
+.workspace > .editor-layout {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.editor-layout {
+  display: flex;
+  align-items: stretch;
+}
+/* Editor status bar: thin in-flow footer for the filename and save state
+   (Gino, 9 Dec 2026). Takes up its 29px in layout so the canvas and its
+   controls scroll above it. Dark-theme surface, single thin top border. */
+.editor-status-bar {
+  flex: 0 0 29px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 29px;
+  padding: 0 16px;
+  background: var(--archie-surface);
+  border-top: 1px solid var(--archie-line);
+  font-size: 0.85rem;
+}
+.editor-status-bar > * {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.workspace .editor-status-bar {
+  justify-content: flex-start;
+  gap: 0.65rem;
+}
+.status-document-title {
+  margin: 0;
+  flex: 0 1 auto;
+  font-size: inherit;
+  font-weight: 650;
+}
+.workspace .editor-status-bar > [role="status"] {
+  flex: 0 0 auto;
+  max-inline-size: 85%;
+}
+.status-file-name {
+  display: inline-block;
+  max-width: min(20vw, 12rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+}
+@media (max-width: 620px) {
+  .status-file-name {
+    display: none;
+  }
+}
+/* Keep the live region mounted without reserving space when it is empty. */
+.selection-drag-status:empty {
+  position: absolute;
+}
+.panel-left,
+.panel-right {
+  min-height: 0;
+  overflow: auto;
+  padding: 24px 16px;
+  background: var(--archie-panel);
+}
+.panel-left {
+  border-right: 1px solid var(--archie-line);
+}
+.panel-right {
+  border-left: 1px solid var(--archie-line);
+}
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.panel-close {
+  padding: 0 8px;
+}
+.panel-right p {
+  overflow-wrap: anywhere;
+}
+.panel-right .properties button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin-top: 8px;
+}
+.nav-tree,
+.nav-children {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.nav-tree {
+  margin-block: 4px;
+}
+.nav-children {
+  margin-inline-start: 8px;
+  padding-inline-start: 7px;
+  border-inline-start: 1px solid var(--archie-line);
+}
+.nav-tree .nav-row {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: var(--archie-ink);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-block-size: 27px;
+  padding: 2px 4px;
+  inline-size: 100%;
+  text-align: start;
+  font-size: 0.875rem;
+  line-height: 1.2;
+}
+.nav-tree .nav-row:hover {
+  background: var(--archie-hover);
+}
+.nav-tree .nav-row:focus-visible {
+  outline-offset: -2px;
+}
+.nav-tree .nav-row[aria-current="page"] {
+  background: var(--archie-hover);
+  border-inline-start-color: var(--archie-accent);
+  font-weight: 600;
+}
+.nav-tree .nav-row[aria-pressed="true"] {
+  background: var(--archie-hover);
+  font-weight: 600;
+}
+.nav-row-label {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nav-row-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 22px;
+  color: var(--archie-muted);
+}
+.nav-row-icon svg {
+  width: 22px;
+  height: 16px;
+}
+.nav-row-icon .key-card,
+.nav-row-icon .key-seam,
+.nav-row-icon .key-chrome {
+  stroke: currentColor;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.nav-drawing-icon svg {
+  width: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.panel-left .tools {
+  display: grid;
+  gap: 2px;
+}
+.panel-left .tools button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+/* Properties docks inside the navigator window (archie #8, N7): a top border
+   separates it from the navigator above; the surface background distinguishes
+   the editable region from the panel. */
+.properties {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--archie-line);
+}
+.compact-properties {
+  max-height: 30dvh;
+  overflow: auto;
+  background: var(--archie-panel);
+  margin: 0;
+  padding: 8px 16px;
+}
+.properties-empty {
+  margin: 0;
+  color: var(--archie-muted);
+}
+@media (min-width: 961px) {
+  /* Docked Studio: palette left, canvas, navigator right. Properties docks
+     inside the navigator window (archie #8, N7). Hidden panels (hidden
+     attribute) collapse to zero-width auto columns so the canvas takes the
+     space back without being covered. */
+  .editor-layout {
+    display: grid;
+    grid-template-columns: auto 0 minmax(0, 1fr) 0 auto;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .panel-left {
+    grid-column: 1;
+    width: 220px;
+  }
+  .work-area {
+    grid-column: 3;
+  }
+  .panel-right {
+    grid-column: 5;
+    width: 260px;
+  }
+  .dock-resize {
+    grid-row: 1;
+    place-self: stretch center;
+    position: relative;
+    inline-size: 12px;
+    cursor: col-resize;
+    touch-action: none;
+    user-select: none;
+    z-index: 3;
+  }
+  .dock-resize-left {
+    grid-column: 2;
+  }
+  .dock-resize-right {
+    grid-column: 4;
+  }
+  .dock-resize:is(:hover, :focus-visible, [data-dragging])::before {
+    content: "";
+    position: absolute;
+    left: calc(50% - 1px);
+    top: 0;
+    bottom: 0;
+    border-inline-start: 2px solid var(--archie-focus);
+  }
+  .dock-resize:focus-visible {
+    outline-offset: -2px;
+  }
+}
+.work-area > .tools {
+  flex: 0 0 auto;
+}
+.work-area > .tools button:has(.palette-glyph) {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.work-area > .tools .palette-glyph svg {
+  width: 24px;
+  height: 20px;
+}
+.work-area {
+  --work-area-gutter: 20px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  padding: var(--work-area-gutter);
+}
+.diagram-heading {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.breadcrumb {
+  --breadcrumb-gap: 6px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px var(--breadcrumb-gap);
+  font-size: 14px;
+  color: var(--archie-muted);
+  min-width: 0;
+}
+.breadcrumb-step {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--breadcrumb-gap);
+}
+.breadcrumb button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.breadcrumb button:hover,
+.breadcrumb button:focus-visible {
+  color: var(--archie-accent);
+}
+.breadcrumb [aria-current="page"] {
+  color: var(--archie-ink);
+}
+.menu-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 24px;
+  background: var(--archie-surface);
+}
+/* File toolbar: the same chrome buttons as the File/View menu triggers, so
+   Open and Save sit compactly in the menu bar (Gino, 9 Dec 2026). */
+.file-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.view-menu {
+  position: relative;
+}
+.view-menu > button,
+.view-menu-list button,
+.step-menu button,
+.panel-left .tools button {
+  min-height: 32px;
+  padding: 4px 9px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  text-align: left;
+  font-size: 0.9rem;
+}
+.view-menu > button[aria-expanded="true"],
+.view-menu-list button[aria-expanded="true"],
+.view-menu-list button[aria-checked="true"],
+.panel-left .tools button[aria-pressed="true"] {
+  background: var(--archie-hover);
+}
+.panel-left .tools button[aria-pressed="true"] {
+  box-shadow: inset 2px 0 var(--archie-accent);
+}
+.view-menu-list button[aria-disabled="true"] {
+  opacity: 0.58;
+}
+.view-menu > button:focus-visible,
+.view-menu-list button:focus-visible,
+.step-menu button:focus-visible,
+.panel-left .tools button:focus-visible {
+  outline-offset: -2px;
+}
+@media (pointer: coarse) {
+  .view-menu > button,
+  .view-menu-list button,
+  .step-menu button,
+  .panel-left .tools button {
+    min-height: 44px;
+  }
+}
+.view-menu-list {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  z-index: 10;
+  min-width: 190px;
+  padding: 4px;
+  display: grid;
+  gap: 1px;
+  background: var(--archie-panel);
+  border: 1px solid var(--archie-line);
+  border-radius: 6px;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.25);
+}
+.menu-choice {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.menu-disclosure {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.menu-indicator {
+  flex: 0 0 1em;
+  color: var(--archie-accent);
+}
+/* Separator before the Open Recent submenu inside the File menu list. */
+.view-menu-list hr {
+  border: none;
+  border-top: 1px solid var(--archie-line);
+  margin: 4px 0;
+}
+/* Open Recent submenu (ticket #6 R4): opens beside its trigger, scrolls
+   when it exceeds the viewport, each entry an Open and Remove stop. */
+.recent-wrap {
+  position: relative;
+}
+/* Parent Open Recent row: full width so the aria-hidden chevron sits at the
+   far right and the flyout shares the row's top border edge with no gap. */
+.recent-wrap > button {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.recent-submenu {
+  position: absolute;
+  left: 100%;
+  top: 0;
+  z-index: 11;
+  width: 340px;
+  max-height: min(60vh, 380px);
+  overflow-y: auto;
+  padding: 4px;
+  display: grid;
+  gap: 1px;
+  background: var(--archie-panel);
+  border: 1px solid var(--archie-line);
+  /* Left corners flattened so the flyout reads as attached to the parent
+     row and shares its border edge (top stays aligned at 0). */
+  border-radius: 0 6px 6px 0;
+}
+.recent-submenu.file-export-submenu {
+  width: 170px;
+}
+@media (max-width: 410px) {
+  .file-export-submenu {
+    left: 0;
+    top: 100%;
+    border-radius: 6px;
+  }
+}
+.recent-row {
+  display: flex;
+  gap: 4px;
+}
+/* The open label wraps instead of clipping, so the distinguishing filename
+   or parent folder stays readable at narrow widths (ticket #6 review). */
+.recent-row [data-kind="open"] {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+/* Compact × instead of the repeated long "Remove from Open Recent" text;
+   the exact aria-label and the new title carry the wording. */
+.recent-row [data-kind="remove"] {
+  flex: none;
+  padding: 0 6px;
+  font-size: 0.9em;
+  line-height: 1;
+}
+.view-menu-list.view-options {
+  max-height: min(70dvh, calc(100dvh - 56px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.view-section-tail {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--archie-muted);
+}
+.view-section {
+  display: grid;
+  gap: 1px;
+  margin-inline-start: 12px;
+  padding-inline-start: 4px;
+  border-inline-start: 1px solid var(--archie-line);
+}
+.theme-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid var(--archie-line);
+  flex: none;
+}
+.tools {
+  margin-bottom: 12px;
+}
+.viewport {
+  width: 100%;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+  /* The move gesture compensates its own scroll pre-paint (archie #58);
+     browser scroll anchoring must not adjust this viewport on top of that
+     correction, or the two would double-compensate. */
+  overflow-anchor: none;
+  position: relative;
+  border: 1px solid var(--archie-line);
+  border-radius: 6px;
+  background: var(--archie-paper);
+}
+/* Keep the viewport keyboard-focusable without outlining the entire drawing. */
+.viewport:focus-visible {
+  outline: none;
+}
+.viewport[data-hand-pan="ready"],
+.viewport[data-hand-pan="ready"] .drawing * {
+  cursor: grab;
+}
+.viewport[data-hand-pan="active"],
+.viewport[data-hand-pan="active"] .drawing * {
+  cursor: grabbing;
+}
+.empty-hint {
+  position: absolute;
+  left: 24px;
+  top: 20px;
+  pointer-events: none;
+  color: var(--archie-muted);
+}
+.drawing-key-interactive[data-key-draggable="true"] {
+  cursor: grab;
+}
+.drawing-key-interactive:active[data-key-draggable="true"] {
+  cursor: grabbing;
+}
+.drawing-key-interactive:focus-visible > [data-key-background],
+.drawing-key-interactive[data-key-selected="true"] > [data-key-background] {
+  stroke: var(--archie-focus);
+  stroke-width: 2;
+}
+/* Unscoped so the diagram key and the palette glyphs share one vocabulary
+   and recolour with the theme. */
+.key-card {
+  stroke: var(--archie-line);
+  stroke-width: 2;
+  fill: var(--archie-card);
+}
+.key-person {
+  fill: var(--archie-card-person);
+}
+.key-container {
+  stroke-width: 1.5;
+}
+.key-seam {
+  stroke: var(--archie-line);
+  stroke-width: 1.5;
+}
+.key-arrow {
+  stroke: var(--archie-ink);
+  stroke-width: 2;
+}
+.key-arrow-head {
+  fill: var(--archie-ink);
+}
+/* Sequence lifeline sample (archie #15): matches the canvas stem. */
+.key-lifeline {
+  stroke: var(--archie-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 6;
+}
+.key-boundary {
+  stroke: var(--archie-muted);
+  stroke-width: 2;
+  stroke-dasharray: 10 6;
+  fill: none;
+}
+.key-tech-line {
+  stroke: var(--archie-muted);
+  stroke-width: 1.5;
+}
+.palette-glyph {
+  display: inline-flex;
+  flex: none;
+}
+.palette-glyph svg {
+  width: 40px;
+  height: 25px;
+}
+.drawing {
+  display: block;
+  color: var(--archie-ink);
+  /* Move gestures drag across card labels; suppress text selection so a
+     drag never highlights card names (archie #58). */
+  user-select: none;
+}
+.drawing text {
+  fill: var(--archie-ink);
+  font-family: var(--archie-drawing-font, ArchieJP, sans-serif);
+  font-size: calc(16px * var(--archie-font-scale, 1));
+}
+.drawing [data-export-part="key"] {
+  --archie-font-scale: 1;
+}
+.drawing .card-name {
+  font-weight: 700;
+}
+.drawing .card-kind,
+.drawing .arrow-label {
+  font-size: calc(14px * var(--archie-font-scale, 1));
+}
+/* The subdued trace (archie #12, ADR 0004): a parent summary the current
+   scoped view inherits but does not own. Dashed and faint so the authored
+   detail reads as the foreground, while the edge itself stays selectable. */
+.drawing .movable-arrow-label {
+  cursor: grab;
+}
+.drawing .arrow-elbow {
+  cursor: move;
+}
+.drawing .arrow-elbow-knob {
+  fill: var(--archie-paper);
+  stroke: var(--archie-focus);
+  stroke-width: 2;
+}
+.drawing .arrow-elbow:focus-visible .arrow-elbow-knob,
+.drawing .arrow-elbow:hover .arrow-elbow-knob {
+  fill: var(--archie-focus);
+}
+.drawing .arrow-anchor-handle {
+  touch-action: none;
+  cursor: grab;
+}
+.drawing .arrow-anchor-handle:active {
+  cursor: grabbing;
+}
+.drawing .arrow-anchor-knob {
+  fill: var(--archie-paper);
+  stroke: var(--archie-focus);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.drawing .arrow-anchor-handle:focus-visible .arrow-anchor-knob,
+.drawing .arrow-anchor-handle:hover .arrow-anchor-knob {
+  fill: var(--archie-focus);
+}
+.drawing .subdued-edge {
+  opacity: 0.45;
+}
+/* Sequence lifelines (archie #15): dashed vertical stems under each participant
+   of a sequence-style dynamic diagram. Muted and thin — the messages are the
+   foreground; the stems only carry their order. */
+.drawing .lifeline line {
+  stroke: var(--archie-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 6;
+}
+/* Numbered interaction steps (archie #14): the badge carries the step's authored
+   order beside its label paper — filled disc, paper-coloured number, so it reads
+   against any canvas colour. */
+.drawing .step-number circle {
+  fill: var(--archie-focus);
+  stroke: var(--archie-paper);
+  stroke-width: 2;
+}
+.drawing .step-number text {
+  fill: var(--archie-paper);
+  font-size: calc(12px * var(--archie-font-scale, 1));
+  font-weight: 700;
+}
+.drawing .card {
+  stroke: var(--archie-line);
+  stroke-width: 2;
+  fill: var(--archie-card);
+  stroke-dasharray: var(--depiction-border-dash, none);
+}
+.drawing .card.person {
+  fill: var(--archie-card-person);
+}
+.drawing .card.container {
+  stroke-width: 1.5;
+}
+.drawing .card-tab {
+  fill: var(--archie-card);
+  stroke: var(--archie-line);
+  stroke-width: 2;
+}
+.drawing .card-tab.selected {
+  stroke: var(--archie-focus);
+  stroke-width: 3;
+}
+.drawing .cylinder-seam {
+  fill: none;
+  stroke: var(--archie-line);
+  stroke-width: 2;
+}
+.drawing .shape-chrome {
+  fill: none;
+  stroke: var(--archie-line);
+  stroke-width: 1.5;
+}
+.drawing .shape-chrome[fill="currentColor"] {
+  stroke: none;
+}
+/* The key and palette node silhouettes carry the same cube glyph (archie #16). */
+.key-chrome {
+  fill: none;
+  stroke: var(--archie-line);
+  stroke-width: 1.5;
+}
+.drawing .card-tech {
+  font-size: calc(13px * var(--archie-font-scale, 1));
+  fill: var(--archie-muted);
+}
+.drawing .visual-group-frame {
+  fill: none;
+  stroke: var(--archie-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+.drawing .visual-group-header {
+  cursor: grab;
+}
+.drawing .visual-group-header rect {
+  fill: var(--archie-panel);
+  stroke: var(--archie-line);
+}
+.drawing .diagram-note text {
+  fill: currentColor;
+  user-select: none;
+}
+.drawing .diagram-note[role="button"] {
+  cursor: grab;
+}
+.drawing .diagram-note[aria-pressed="true"] .note-paper,
+.drawing .diagram-note:focus-visible .note-paper {
+  stroke: var(--archie-focus);
+  stroke-width: 2;
+  stroke-opacity: 1;
+}
+.drawing .visual-group-header text,
+.drawing .diagram-note text {
+  font-size: calc(14px * var(--archie-font-scale, 1));
+}
+.drawing .scope-boundary-rect {
+  fill: none;
+  stroke: var(--archie-muted);
+  stroke-width: 2;
+  stroke-dasharray: 10 6;
+}
+.drawing .scope-boundary-label {
+  font-size: calc(14px * var(--archie-font-scale, 1));
+  fill: var(--archie-muted);
+}
+/* Parent context stays dimmed, but can be selected as an arrow endpoint. */
+.drawing .ghost-card {
+  opacity: 0.45;
+  cursor: grab;
+}
+.drawing .ghost-card[aria-pressed="true"] {
+  opacity: 0.85;
+}
+/* The kind-aware empty hint for a scoped view, drawn against the boundary
+   label inside the boundary (R5 D6). */
+.drawing .empty-hint-svg {
+  font-size: calc(14px * var(--archie-font-scale, 1));
+  fill: var(--archie-muted);
+}
+.drawing .card.selected {
+  stroke: var(--archie-focus);
+  stroke-width: 4;
+}
+/* The thin Inked rim connects the variable-pressure marks through corners.
+   Dashed and dotted borders keep their original pattern and weight. */
+.drawing[data-drawing-style="hand-drawn"]
+  :is(.card, .card-tab, .cylinder-seam, .shape-chrome, .scope-boundary-rect, .visual-group-frame) {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.drawing[data-drawing-style="hand-drawn"] .card:not(.selected) {
+  stroke-width: 3.4;
+}
+.drawing[data-drawing-style="hand-drawn"] .card.ink-rim-base:not(.selected) {
+  stroke-width: 1.8;
+}
+.drawing[data-drawing-style="hand-drawn"] :is(.card-tab:not(.selected), .cylinder-seam) {
+  stroke-width: 2.5;
+}
+.drawing[data-drawing-style="hand-drawn"] :is(.scope-boundary-rect, .visual-group-frame) {
+  stroke-width: 2.2;
+}
+@media (forced-colors: none) {
+  .drawing[data-drawing-style="hand-drawn"]
+    :is(.card:not(.selected), .card-tab:not(.selected), .cylinder-seam) {
+    stroke: var(--archie-muted);
+  }
+}
+/* Dock feedback recolours the actual silhouette. It adds no extra hit target. */
+.drawing[data-drawing-style] [data-dock-slot] > :is(.card, .card-tab, .scope-boundary-rect) {
+  stroke: var(--archie-focus);
+  stroke-width: 4;
+  stroke-dasharray: none;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.drawing [data-dock-slot] > [data-ink-stroke="rim"] {
+  visibility: hidden;
+}
+/* Grab affordance (archie #77): every card — a placed element or an instance
+   replica — is press-draggable, so it advertises `grab` instead of the click
+   cursor. touch-action keeps a touch/pen press from scrolling the viewport
+   before beginDrag can claim the gesture; the move itself stays mouse-first
+   (the pointerType guard in Drawing.beginDrag), but the affordance and the
+   no-scroll behaviour are pinned for every input. */
+.drawing g[data-element] {
+  cursor: grab;
+  touch-action: none;
+}
+/* Arrows stay a click target: they select, open their menu and take an armed
+   connect click — not a drag. */
+.drawing g[data-arrow] {
+  cursor: pointer;
+}
+button[aria-pressed="true"] {
+  outline: 2px solid var(--archie-accent);
+}
+label {
+  display: block;
+  font-weight: 600;
+  margin: 8px 0 12px;
+}
+input,
+textarea,
+select {
+  display: block;
+  width: 100%;
+  background: var(--archie-surface);
+  border: 1px solid var(--archie-line);
+  border-radius: 4px;
+  padding: 7px 8px;
+  font-weight: normal;
+}
+textarea {
+  resize: vertical;
+  min-height: 70px;
+}
+.coords {
+  display: flex;
+  gap: 8px;
+}
+.coords label {
+  flex: 1;
+  min-width: 0;
+}
+.file-message,
+.entry-message:not(:empty) {
+  padding: 12px 24px;
+  background: var(--archie-warn);
+}
+.file-message button {
+  margin-left: 8px;
+}
+.entry-message:empty {
+  display: none;
+}
+dialog {
+  border: 1px solid var(--archie-line);
+  background: var(--archie-panel);
+  color: var(--archie-ink);
+  width: min(440px, calc(100% - 24px));
+  max-block-size: calc(100dvh - 24px);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  border-radius: 8px;
+  padding: clamp(16px, 4vw, 24px);
+}
+dialog .actions {
+  justify-content: flex-end;
+  align-items: stretch;
+  margin-block-start: 16px;
+}
+dialog .actions > button {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  min-block-size: 36px;
+  white-space: normal;
+  text-align: center;
+}
+dialog.file-alert .actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+dialog.file-alert .actions > button:last-child:nth-child(odd):not(:only-child) {
+  grid-column: 2;
+}
+dialog.file-alert .actions:has(> button:only-child) {
+  display: flex;
+}
+@media (max-width: 400px) {
+  dialog.file-alert .actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  dialog.file-alert .actions > button:last-child:nth-child(odd):not(:only-child) {
+    grid-column: auto;
+  }
+}
+dialog::backdrop {
+  background: var(--archie-backdrop);
+}
+[role="alert"]:not(:empty) {
+  color: var(--archie-danger);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+@media (max-width: 720px) {
+  .work-area {
+    --work-area-gutter: 12px;
+  }
+  .file-actions {
+    margin-left: 0;
+  }
+  .menu-bar {
+    padding: 4px 12px;
+  }
+  /* Keep the Open Recent flyout readable at narrow widths (525px). */
+  .recent-submenu {
+    width: min(340px, calc(100vw - 240px));
+  }
+}
+@media (forced-colors: active) {
+  .key-card {
+    fill: Canvas;
+    stroke: CanvasText;
+  }
+  .key-seam,
+  .key-arrow,
+  .key-lifeline {
+    stroke: CanvasText;
+  }
+  .key-arrow-head {
+    fill: CanvasText;
+  }
+  .drawing .card {
+    fill: Canvas;
+    stroke: CanvasText;
+  }
+  .drawing .card-tab {
+    fill: Canvas;
+    stroke: CanvasText;
+  }
+  .drawing .cylinder-seam {
+    stroke: CanvasText;
+  }
+  .drawing .shape-chrome {
+    stroke: CanvasText;
+  }
+  .drawing .scope-boundary-rect {
+    stroke: CanvasText;
+  }
+  .drawing .add-label-action rect {
+    fill: Canvas;
+    stroke: CanvasText;
+  }
+  .drawing .add-label-action text {
+    fill: CanvasText;
+  }
+  .drawing text,
+  .drawing .diagram-note text {
+    fill: CanvasText;
+  }
+  .drawing .diagram-note .note-paper {
+    fill: Canvas;
+    stroke: CanvasText;
+  }
+  .drawing .selected {
+    stroke: Highlight;
+  }
+  /* Armed source halo stays legible in forced colors: it takes the
+     Highlight stroke. The connect preview's forced-colors rule sits after
+     its danger-colour definition below, where source order can win. */
+  .drawing .connect-source {
+    stroke: Highlight;
+  }
+  button[aria-pressed="true"] {
+    outline-color: Highlight;
+  }
+}
+
+.draft-preview {
+  fill: none;
+  stroke: var(--archie-accent);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+  pointer-events: none;
+}
+/* Armed Arrow tool (archie #58 r7): the armed source's visible indication —
+   a dashed accent halo around the source card, drawn over the shapes and
+   pointer-transparent so it never blocks a press. */
+.drawing .connect-source {
+  fill: none;
+  stroke: var(--archie-accent);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+  pointer-events: none;
+}
+/* The armed connect preview's invalid state (blank canvas or the source
+   itself): the danger stroke overrides the shared draft-preview accent. */
+.connect-preview.connect-invalid {
+  stroke: var(--archie-danger);
+}
+/* Forced colors: both preview states take the text stroke. The .drawing
+   prefix out-weights the danger rule above (and the shared draft-preview
+   accent), and this block sits after both in source order, so neither
+   specificity nor ordering can beat it. */
+@media (forced-colors: active) {
+  .drawing .connect-preview,
+  .drawing .connect-preview.connect-invalid {
+    stroke: CanvasText;
+  }
+}
+.drawing .drawing-inline-text {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 2px 6px;
+  border: 1px solid var(--archie-focus);
+  border-radius: 3px;
+  background: var(--archie-panel);
+  color: var(--archie-ink);
+  font: 600 calc(14px * var(--archie-font-scale, 1)) var(--archie-drawing-font);
+  text-align: center;
+}
+.drawing .drawing-inline-note {
+  resize: none;
+  padding: 8px 12px;
+  font-weight: 400;
+  line-height: 1.35;
+  text-align: start;
+}
+/* Context menus use the same client coordinate space as their triggers. */
+.step-menu {
+  position: fixed;
+  box-sizing: border-box;
+  overflow: auto;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  min-width: 160px;
+  padding: 4px;
+  background: var(--archie-panel);
+  border: 1px solid var(--archie-line);
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.3);
+}
+.context-menu-divider {
+  width: 100%;
+  border: 0;
+  border-block-start: 1px solid var(--archie-line);
+  margin: 3px 0;
+}
+.connector-menu-routes {
+  display: flex;
+  flex-direction: column;
+  margin: 3px 0;
+  padding: 3px 0;
+  border-block: 1px solid var(--archie-line);
+}
+.connector-menu-routes button span {
+  display: inline-block;
+  width: 1.2em;
+}
+.properties {
+  overflow-wrap: anywhere;
+}
+
+.nav-element-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.nav-branch-toggle {
+  position: absolute;
+  inset-inline-start: 0;
+  display: grid;
+  place-items: center;
+  inline-size: 24px;
+  min-block-size: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--archie-muted);
+}
+.nav-branch-toggle svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.nav-branch-toggle[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+.nav-tree .nav-element-label {
+  padding-inline-start: 24px;
+}
+.nav-element-row .nav-row {
+  min-inline-size: 0;
+}
+.nav-element-row [draggable="true"] {
+  cursor: grab;
+}
+.nav-element-actions {
+  flex: 0 0 auto;
+  min-inline-size: 30px;
+  min-block-size: 30px;
+}
+.nav-element-actions-compact {
+  opacity: 0;
+  pointer-events: none;
+}
+.nav-element-row:hover .nav-element-actions-compact,
+.nav-element-row:focus-within .nav-element-actions-compact {
+  opacity: 1;
+  pointer-events: auto;
+}
+.nav-other-label {
+  display: block;
+  padding: 6px 4px 2px;
+  color: var(--archie-muted);
+}
+.viewport[data-navigator-drop="active"] {
+  box-shadow: inset 0 0 0 2px var(--archie-accent);
+}
+
+.model-deletion-impact {
+  max-block-size: min(55vh, 28rem);
+  overflow: auto;
+  margin-block-end: 12px;
+}
+.model-deletion-impact h3 {
+  margin-block: 12px 6px;
+  font-size: 0.95rem;
+}
+.model-deletion-impact details {
+  padding: 6px 8px;
+  border-block-start: 1px solid var(--archie-line);
+}
+.model-deletion-impact details h3 {
+  font-size: 0.85rem;
+  margin-block-start: 8px;
+}
+.model-deletion-impact summary {
+  cursor: pointer;
+}
+
+.drawing .depiction-icon > rect {
+  fill: var(--archie-paper);
+  stroke: var(--archie-line);
+}
+.appearance-theme-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.appearance-theme-toggle input[type="checkbox"] {
+  inline-size: auto;
+  flex: none;
+  margin: 0;
+}
+
+.drawing .canvas-title text {
+  font-size: 18px;
+  font-weight: 700;
+}
+.drawing .canvas-scope text {
+  font-size: 13px;
+  fill: var(--archie-muted);
+}
+.canvas-title-hit {
+  fill: transparent;
+  stroke: transparent;
+}
+.canvas-title-block:has(.canvas-title-hit) {
+  cursor: grab;
+}
+.canvas-title:focus-visible {
+  outline: none;
+}
+.canvas-title-block[data-title-selected="true"] > .canvas-title-hit,
+.canvas-title-block:has(.canvas-title:focus-visible) > .canvas-title-hit,
+.viewport:focus-visible .canvas-title-hit {
+  stroke: var(--archie-focus);
+  stroke-width: 2;
+}
+.diagram-properties-form textarea {
+  resize: vertical;
+}
+.diagram-lint-panel {
+  order: 2;
+  max-height: 42dvh;
+  overflow: auto;
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: var(--archie-panel);
+  border: 1px solid var(--archie-line);
+  border-radius: 6px;
+  flex: 0 0 auto;
+}
+.diagram-lint-panel h3 {
+  font-size: 14px;
+  margin: 0;
+}
+.lint-status {
+  color: var(--archie-muted);
+  font-size: 13px;
+}
+.lint-status {
+  margin: 4px 0;
+}
+.diagram-lint-panel ul {
+  max-height: 170px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  padding: 0;
+  margin: 6px 0 0;
+}
+.diagram-lint-panel li {
+  display: grid;
+  gap: 3px;
+  padding: 6px 0;
+  border-top: 1px solid var(--archie-line);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.small-property-action {
+  padding: 4px 6px;
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+
+.export-diagram-form fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.export-diagram-form label.appearance-theme-toggle {
+  display: flex;
+  justify-content: flex-start;
+}
+.export-diagram-form .appearance-theme-toggle input[type="checkbox"] {
+  width: auto;
+  flex: none;
+}
+.export-progress:empty {
+  display: none;
+}
+.export-progress {
+  color: var(--archie-muted);
+  overflow-wrap: anywhere;
+}
+
+.local-agent-status,
+.local-agent-status-pair,
+.local-agent-status-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.local-agent-status {
+  margin-inline-start: auto;
+  overflow: visible;
+}
+.local-agent-status-multiple {
+  flex: none;
+}
+.local-agent-status > button,
+.local-agent-status-actions > button {
+  font: inherit;
+  height: 23px;
+  min-height: 0;
+  padding: 1px 7px;
+}
+.local-agent-status-copy {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.local-agent-status-actions {
+  flex: none;
+}
+.local-agent-status-panel {
+  inset: auto 16px 34px auto;
+  margin: 0;
+  inline-size: min(24rem, calc(100vw - 32px));
+  max-block-size: min(22rem, calc(100dvh - 44px));
+  overflow: auto;
+  white-space: normal;
+  background: var(--archie-panel);
+  color: var(--archie-ink);
+  border: 1px solid var(--archie-line);
+  border-radius: 8px;
+  box-shadow: 0 6px 20px #0006;
+  padding: 12px;
+}
+.local-agent-status-panel h2 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+.local-agent-status-panel .local-agent-status-pair {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding-block: 8px;
+  border-block-start: 1px solid var(--archie-line);
+}
+.local-agent-status-panel .local-agent-status-copy {
+  overflow-wrap: anywhere;
+}
+.local-agent-status-panel .local-agent-status-copy > span {
+  display: block;
+  color: var(--archie-muted);
+}
+.local-agent-status-panel .local-agent-status-actions {
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+}
+.local-agent-status-panel .local-agent-status-actions > button {
+  height: auto;
+  min-height: 32px;
+}
+
+.shape-appearance {
+  border-block-start: 1px solid var(--archie-line);
+  margin-block-start: 16px;
+  padding-block-start: 8px;
+}
+.shape-appearance fieldset {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  margin: 8px 0 0;
+  min-inline-size: 0;
+  border: 0;
+}
+.shape-appearance label:not(.appearance-theme-toggle) {
+  display: grid;
+  gap: 3px;
+}
+.appearance-swatches {
+  display: grid;
+  grid-template-columns: repeat(8, 24px);
+  gap: 4px;
+}
+@container (max-width: 219px) {
+  .appearance-swatches {
+    grid-template-columns: repeat(4, 24px);
+  }
+}
+.properties .appearance-swatches button {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  min-height: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 3px;
+}
+.appearance-swatches button[aria-pressed="true"] {
+  outline: 2px solid var(--archie-accent);
+  outline-offset: -2px;
+}
+.appearance-swatches button span {
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
+  border: 1px solid var(--archie-line);
+}
+.shape-appearance input:not([type="checkbox"]),
+.shape-appearance select {
+  width: 100%;
+  min-inline-size: 0;
+}
+.appearance-colours {
+  container-type: inline-size;
+  display: grid;
+  gap: 8px;
+}
+.appearance-custom-colour-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 6px 10px;
+  font-size: 0.875rem;
+}
+.appearance-colours label.appearance-native-colour {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  cursor: pointer;
+}
+.appearance-colours .appearance-native-colour input[type="color"] {
+  inline-size: 28px;
+  block-size: 28px;
+  padding: 2px;
+  cursor: pointer;
+}
+.appearance-colours .appearance-hex-colour {
+  display: grid;
+  gap: 3px;
+  min-inline-size: 0;
+  margin: 0;
+}
+.appearance-colours .appearance-hex-colour input {
+  inline-size: 9ch;
+  max-inline-size: 100%;
+}
+.appearance-colours .appearance-swatches button:focus-visible {
+  outline: 2px solid var(--archie-focus);
+  outline-offset: 2px;
+}
+.depiction-icon-picker {
+  display: grid;
+  gap: 8px;
+  min-inline-size: 0;
+}
+.depiction-icon-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: start;
+}
+.depiction-icon-panel {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  min-inline-size: 0;
+}
+.depiction-icon-results {
+  width: 100%;
+  max-block-size: 250px;
+  overflow: auto;
+  padding: 3px;
+}
+.depiction-icon-category {
+  margin: 8px 0 5px;
+  font-size: 0.8125rem;
+  color: var(--archie-muted);
+}
+.depiction-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(32px, 1fr));
+  gap: 4px;
+}
+.depiction-icon-grid button {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 32px;
+  padding: 3px;
+}
+
+.browser-model-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 6px;
+  max-block-size: 45vh;
+  overflow: auto;
+}
+.browser-model-list button {
+  display: block;
+  width: 100%;
+  text-align: start;
+}
+.browser-model-list small {
+  display: block;
+}
+.browser-save-status {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.properties .note-format {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+}
+.properties .note-format > label {
+  display: grid;
+  gap: 3px;
+}
+/* The note fieldset toggles disabled on save. Use a fluid grid here so
+   Chromium keeps the swatches laid out across that state change. */
+.note-format .appearance-colours {
+  container-type: normal;
+}
+.note-format .appearance-swatches {
+  grid-template-columns: repeat(auto-fit, minmax(24px, 1fr));
+}

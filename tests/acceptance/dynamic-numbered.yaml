@@ -1,0 +1,79 @@
+format: archie-model
+version: 1
+name: Model A
+theme: archie-light-1
+focalSystem: system-a
+elements:
+  - id: person-a
+    kind: person
+    name: Person A
+    responsibility: Submits requests
+  - id: system-a
+    kind: system
+    name: System A
+    responsibility: Handles requests
+  - id: system-b
+    kind: system
+    name: System B
+    responsibility: Provides a service
+relationships:
+  - id: arrow-1
+    source: person-a
+    target: system-a
+    label: Uses the system
+diagrams:
+  - id: context
+    kind: context
+    title: System context
+    placements:
+      - element: person-a
+        x: 60
+        y: 120
+      - element: system-a
+        x: 340
+        y: 120
+      - element: system-b
+        x: 620
+        y: 120
+    relationships:
+      - arrow-1
+  # The fixture's dynamic diagram (feature :3): "View A" as a numbered-arrow
+  # diagram with System A at (60, 80) and System B at (280, 140). One authored
+  # step ("Request", feature :8) so the style-fixed scenario has content.
+  - id: view-a
+    kind: dynamic
+    title: View A
+    style: numbered
+    placements:
+      - element: system-a
+        x: 60
+        y: 80
+      - element: system-b
+        x: 280
+        y: 140
+    relationships: []
+    steps:
+      - id: step-1
+        from: system-a
+        to: system-b
+        label: Request
+  # The sequence-style diagram (archie #15, feature :20): View C carries System A
+  # and System B as lifeline participants with one authored message, so reopening
+  # the saved model proves the style survives.
+  - id: view-c
+    kind: dynamic
+    title: View C
+    style: sequence
+    placements:
+      - element: system-a
+        x: 120
+        y: 100
+      - element: system-b
+        x: 560
+        y: 100
+    relationships: []
+    steps:
+      - id: seq-step-1
+        from: system-a
+        to: system-b
+        label: Requests a service

@@ -1,0 +1,4 @@
+{
+  "*.{js,jsx,cjs,mjs,ts,tsx,cts,mts}": ["prettier --write --ignore-unknown", "pnpm run lint:files"],
+  "*.{css,json,yml,yaml}": "prettier --write --ignore-unknown"
+}

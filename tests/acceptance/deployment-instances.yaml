@@ -1,0 +1,77 @@
+format: archie-model
+version: 1
+name: Model A
+theme: archie-light-1
+focalSystem: system-a
+elements:
+  - id: person-a
+    kind: person
+    name: Person A
+    responsibility: Operates the platform
+  - id: system-a
+    kind: system
+    name: System A
+    responsibility: Serves the requests
+  - id: system-b
+    kind: system
+    name: System B
+    responsibility: Processes the events
+  - id: app-b
+    kind: container
+    name: Application B
+    responsibility: Runs the workflow
+  - id: worker-service
+    kind: container
+    name: Worker service
+    responsibility: Processes jobs
+    technology: TypeScript
+relationships:
+  - id: arrow-1
+    source: person-a
+    target: system-a
+    label: Uses the system
+diagrams:
+  # The starting state (feature :29): Model A defines Application B as a
+  # container of System B, and has no deployment diagrams yet — the shared
+  # element every instance refers to.
+  - id: context
+    kind: context
+    title: System context
+    placements:
+      - element: person-a
+        x: 60
+        y: 120
+      - element: system-a
+        x: 340
+        y: 120
+      - element: system-b
+        x: 620
+        y: 120
+    relationships:
+      - arrow-1
+  # Application B lives on System B's scoped containers view (the schema
+  # requires a scoped element to be placed on its parent view).
+  - id: containers-system-b
+    kind: container
+    title: System B containers
+    scope:
+      element: system-b
+    placements:
+      - element: app-b
+        x: 340
+        y: 120
+    relationships: []
+  # A shared element may outlive its final removable diagram depiction.
+  - id: worker-references
+    kind: landscape
+    title: Worker references
+    placements:
+      - { element: worker-service, x: 400, y: 220 }
+    relationships: []
+  - id: worker-environment
+    kind: deployment
+    title: Worker environment
+    placements: []
+    relationships: []
+    instances:
+      - { id: worker-instance, element: worker-service, count: 3, x: 400, y: 220 }

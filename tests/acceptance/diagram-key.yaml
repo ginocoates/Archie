@@ -1,0 +1,51 @@
+format: archie-model
+version: 1
+name: Diagram key example
+theme: archie-charcoal-amber-1
+focalSystem: system-a
+elements:
+  - { id: person-a, kind: person, name: Person A, responsibility: Submits requests }
+  - { id: system-a, kind: system, name: System A, responsibility: Coordinates requests }
+  - { id: system-b, kind: system, name: System B, responsibility: Processes requests }
+  - { id: ext, kind: system, name: EXT, responsibility: Returns responses }
+  - { id: infra, kind: infrastructure, name: Ingress, responsibility: Terminates TLS }
+relationships:
+  - { id: requests, source: system-a, target: system-b, label: Requests a service }
+  - { id: uses, source: person-a, target: system-a, label: Sends input }
+diagrams:
+  - id: context
+    kind: context
+    title: System context
+    placements:
+      - { element: person-a, x: 160, y: 160 }
+      - { element: system-a, x: 420, y: 160 }
+      - { element: system-b, x: 730, y: 160 }
+      - { element: ext, x: 730, y: 330 }
+    relationships: [uses]
+  - id: containers-system-a
+    kind: container
+    title: System A containers
+    scope: { element: system-a }
+    placements: []
+    relationships: []
+  - id: landscape-a
+    kind: landscape
+    title: Landscape A
+    placements:
+      - { element: system-a, x: 170, y: 175 }
+      - { element: system-b, x: 720, y: 175 }
+      - { element: ext, x: 720, y: 415 }
+    relationships: [requests]
+  - id: landscape-b
+    kind: landscape
+    title: Landscape B
+    placements:
+      - { element: system-a, x: 170, y: 175 }
+      - { element: system-b, x: 720, y: 175 }
+    relationships: [requests]
+  - id: environment-b
+    kind: deployment
+    title: Environment B
+    placements:
+      - { element: infra, x: 170, y: 175 }
+    relationships: []

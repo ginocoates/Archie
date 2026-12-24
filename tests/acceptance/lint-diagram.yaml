@@ -1,0 +1,66 @@
+format: archie-model
+version: 1
+name: Lint example
+theme: archie-charcoal-amber-1
+focalSystem: system-b
+elements:
+  - { id: system-b, kind: system, name: System B, responsibility: Owns order services }
+  - {
+      id: container-b,
+      kind: container,
+      name: Application B,
+      responsibility: Persists records,
+      technology: PostgreSQL,
+    }
+  - {
+      id: container-c,
+      kind: container,
+      name: Application C,
+      responsibility: Makes requests,
+      technology: Node.js,
+    }
+  - {
+      id: container-d,
+      kind: container,
+      name: Application D,
+      responsibility: Publishes orders,
+      technology: Node.js,
+    }
+  - {
+      id: store-b,
+      kind: container,
+      shape: cylinder,
+      name: Data Store B,
+      responsibility: Stores orders,
+      technology: PostgreSQL,
+    }
+relationships:
+  - { id: c-to-b, source: container-c, target: container-b, label: "" }
+  - { id: d-to-store, source: container-d, target: store-b, label: "" }
+diagrams:
+  - id: context
+    kind: context
+    title: System context
+    scopeText: The order system
+    placements:
+      - { element: system-b, x: 414, y: 160 }
+    relationships: []
+  - id: view-a
+    kind: container
+    title: View A
+    scope: { element: system-b }
+    scopeText: Interactions between applications
+    placements:
+      - { element: container-c, x: 165, y: 220 }
+      - { element: container-b, x: 680, y: 220 }
+    relationships: [c-to-b]
+    arrowLayouts:
+      - { arrow: c-to-b, lineStyle: dashed }
+  - id: view-b
+    kind: landscape
+    title: View B
+    scopeText: External order routing
+    placements:
+      - { element: container-d, x: 165, y: 220 }
+      - { element: store-b, x: 680, y: 220 }
+    relationships: [d-to-store]

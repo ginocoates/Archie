@@ -1,0 +1,170 @@
+format: archie-model
+version: 1
+name: Relocation
+theme: archie-light-1
+focalSystem: null
+elements:
+  - id: system-a
+    kind: system
+    name: System A
+    responsibility: ""
+    shape: box
+    technology: ""
+  - id: application-c
+    kind: container
+    name: Application C
+    responsibility: ""
+    shape: box
+    technology: ""
+  - id: application-d
+    kind: container
+    name: Application D
+    responsibility: ""
+    shape: box
+    technology: ""
+  - id: data-store-b
+    kind: container
+    name: Data Store B
+    responsibility: ""
+    shape: box
+    technology: ""
+  - id: component-c
+    kind: component
+    name: Component C
+    responsibility: ""
+    shape: box
+    technology: ""
+  - id: component-old
+    kind: component
+    name: Source peer
+    responsibility: ""
+    shape: box
+    technology: ""
+  - id: component-d
+    kind: component
+    name: Component D
+    responsibility: ""
+    shape: box
+    technology: ""
+  - id: class-c
+    kind: class
+    name: Class C
+    responsibility: ""
+    shape: box
+    technology: ""
+relationships:
+  - id: summary
+    source: application-c
+    target: data-store-b
+    label: Writes data
+  - id: collaborates
+    source: component-c
+    target: component-d
+    label: Calls collaborator
+  - id: detail
+    source: component-c
+    target: data-store-b
+    label: Writes to Data Store B
+    parent:
+      arrow: summary
+  - id: code-peer
+    source: class-c
+    target: component-old
+    label: Uses source peer
+diagrams:
+  - id: context
+    kind: context
+    title: System context
+    placements:
+      - x: 200
+        y: 120
+        element: system-a
+    relationships: []
+  - id: containers-system-a
+    kind: container
+    title: System A containers
+    scope:
+      element: system-a
+    placements:
+      - x: 100
+        y: 120
+        element: application-c
+      - x: 420
+        y: 120
+        element: application-d
+      - x: 740
+        y: 120
+        element: data-store-b
+    relationships:
+      - summary
+  - id: components-application-c
+    kind: component
+    title: Application C components
+    scope:
+      element: application-c
+    placements:
+      - x: 130
+        y: 120
+        element: component-c
+      - x: 480
+        y: 120
+        element: component-old
+      - x: 760
+        y: 120
+        element: component-d
+        reference: true
+    relationships:
+      - collaborates
+      - detail
+  - id: components-application-d
+    kind: component
+    title: Application D components
+    scope:
+      element: application-d
+    placements:
+      - x: 180
+        y: 120
+        element: component-d
+    relationships: []
+  - id: components-data-store-b
+    kind: component
+    title: Data Store B components
+    scope:
+      element: data-store-b
+    placements: []
+    relationships: []
+  - id: code-component-c
+    kind: code
+    title: Component C code
+    scope:
+      element: component-c
+    placements:
+      - x: 110
+        y: 120
+        element: class-c
+    relationships:
+      - code-peer
+  - id: code-component-old
+    kind: code
+    title: Source peer code
+    scope:
+      element: component-old
+    placements: []
+    relationships: []
+  - id: code-component-d
+    kind: code
+    title: Component D code
+    scope:
+      element: component-d
+    placements: []
+    relationships: []
+  - id: view-a
+    kind: dynamic
+    title: View A
+    style: numbered
+    placements:
+      - x: 150
+        y: 120
+        element: component-c
+    relationships: []
+    steps: []

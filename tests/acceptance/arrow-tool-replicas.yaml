@@ -1,0 +1,22 @@
+format: archie-model
+version: 1
+name: Arrow tool depiction identities
+theme: archie-light-1
+focalSystem: null
+elements:
+  - { id: host-a, kind: node, name: Host A, responsibility: Runs workloads }
+  - { id: host-b, kind: node, name: Host B, responsibility: Receives workloads }
+  - { id: sidecar, kind: container, name: Sidecar, responsibility: Collects signals }
+relationships: []
+diagrams:
+  - { id: context, kind: context, title: System context, placements: [], relationships: [] }
+  - id: environment
+    kind: deployment
+    title: Attachment collision
+    placements:
+      - { element: host-a, x: 180, y: 140 }
+      - { element: host-b, x: 500, y: 140 }
+    instances:
+      - { id: host-a, element: sidecar, count: 1, x: 180, y: 400 }
+      - { id: spare, element: sidecar, count: 1, x: 500, y: 400 }
+    relationships: []

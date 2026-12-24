@@ -1,0 +1,89 @@
+# Ticket #8 nested expansion fixture (plan R9, Task 7): a full hierarchy chain
+# for #8's rendered and desktop suites. Context (Person A, System A, System B)
+# → System A containers (Application A, Data Store A) → Application A components
+# (Component A, Component B + an interface relationship) → empty code views for
+# each component. System B is the legacy expandable element with no diagram, so
+# the double-click create-fallback ("Expanded <name>.") has a target. Frozen
+# fixtures are never edited; this is #8's own fixture and is copied to temp dirs
+# by the desktop suite.
+format: archie-model
+version: 1
+theme: archie-light-1
+name: Expansion fixture
+focalSystem: system-a
+elements:
+  - id: person-a
+    kind: person
+    name: Person A
+    responsibility: Requests the service
+  - id: system-a
+    kind: system
+    name: System A
+    responsibility: Provides the service under test
+  - id: system-b
+    kind: system
+    name: System B
+    responsibility: Provides a related service
+  - id: application-a
+    kind: container
+    name: Application A
+    responsibility: Hosts the service components
+  - id: data-store-a
+    kind: container
+    name: Data Store A
+    shape: cylinder
+    responsibility: Stores the service data
+  - id: component-a
+    kind: component
+    name: Component A
+    responsibility: Implements the service logic
+  - id: component-b
+    kind: component
+    name: Component B
+    responsibility: Provides the data access layer
+relationships:
+  - id: uses-the-system
+    source: person-a
+    target: system-a
+    label: Uses the system
+  - id: component-interface
+    source: component-a
+    target: component-b
+    label: Uses the interface
+diagrams:
+  - id: context
+    kind: context
+    title: System context
+    placements:
+      - { element: person-a, x: 80, y: 120 }
+      - { element: system-a, x: 420, y: 120 }
+      - { element: system-b, x: 760, y: 120 }
+    relationships: [uses-the-system]
+  - id: containers-system-a
+    kind: container
+    title: System A containers
+    scope: { element: system-a }
+    placements:
+      - { element: application-a, x: 200, y: 160 }
+      - { element: data-store-a, x: 520, y: 160 }
+    relationships: []
+  - id: components-application-a
+    kind: component
+    title: Application A components
+    scope: { element: application-a }
+    placements:
+      - { element: component-a, x: 200, y: 160 }
+      - { element: component-b, x: 520, y: 160 }
+    relationships: [component-interface]
+  - id: code-component-a
+    kind: code
+    title: Component A code
+    scope: { element: component-a }
+    placements: []
+    relationships: []
+  - id: code-component-b
+    kind: code
+    title: Component B code
+    scope: { element: component-b }
+    placements: []
+    relationships: []

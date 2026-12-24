@@ -1,0 +1,40 @@
+import { defineConfig } from "@playwright/test";
+import { resolve } from "node:path";
+
+const root = resolve(__dirname, "../..");
+const app = "http://127.0.0.1:32222";
+const fixture = "http://127.0.0.1:32223";
+
+// Ticket #16 (deployment diagrams) — web surface. Mirrors
+// playwright.sequence-diagrams.config.ts: the built app on 32222, the deployment
+// fixture injected through hosted-fixture.mjs on 32223.
+export default defineConfig({
+  testDir: __dirname,
+  testMatch: "deployment-diagrams.spec.ts",
+  outputDir: resolve(root, ".scratch/verification/archie-16/rendered"),
+  retries: 0,
+  workers: 1,
+  reporter: "list",
+  use: {
+    baseURL: fixture,
+    browserName: "chromium",
+    viewport: { width: 1440, height: 900 },
+    screenshot: "only-on-failure",
+    trace: "retain-on-failure",
+  },
+  webServer: [
+    {
+      command: "pnpm --filter @archie/web run start --hostname 127.0.0.1 --port 32222",
+      cwd: root,
+      url: app,
+      reuseExistingServer: false,
+    },
+    {
+      command:
+        "node tests/acceptance/hosted-fixture.mjs 32222 32223 tests/acceptance/deployment-environments.yaml",
+      cwd: root,
+      url: fixture,
+      reuseExistingServer: false,
+    },
+  ],
+});

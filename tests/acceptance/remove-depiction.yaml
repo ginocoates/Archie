@@ -1,0 +1,87 @@
+format: archie-model
+version: 1
+name: Model A
+theme: archie-light-1
+focalSystem: system-b
+elements:
+  - { id: person-a, kind: person, name: Person A, responsibility: Starts the workflow }
+  - { id: system-b, kind: system, name: System B, responsibility: Owns the application }
+  - { id: system-d, kind: system, name: System D, responsibility: Receives notifications }
+  - { id: app-b, kind: container, name: Application B, responsibility: Runs the workflow }
+  - { id: host-a, kind: node, name: Host A, responsibility: Runs the first copy }
+  - { id: host-b, kind: node, name: Host B, responsibility: Runs a second copy }
+relationships:
+  - { id: overview, source: person-a, target: system-b, label: Uses }
+  - { id: app-link, source: person-a, target: app-b, label: Starts, parent: { arrow: overview } }
+  - { id: notify-link, source: person-a, target: system-d, label: Notifies }
+diagrams:
+  - id: context
+    kind: context
+    title: System context
+    placements:
+      - { element: person-a, x: 140, y: 180 }
+      - { element: system-b, x: 440, y: 180 }
+      - { element: system-d, x: 720, y: 180 }
+    relationships: [overview, notify-link]
+  - id: containers-system-b
+    kind: container
+    title: System B containers
+    scope: { element: system-b }
+    placements:
+      - { element: app-b, x: 430, y: 220 }
+    relationships: [app-link]
+  - id: view-a
+    kind: dynamic
+    title: View A
+    style: numbered
+    placements:
+      - { element: person-a, x: 160, y: 180 }
+      - { element: app-b, x: 420, y: 180, fill: "#d8ad52" }
+      - { element: system-d, x: 670, y: 180 }
+    relationships: []
+    steps:
+      - { id: start, from: person-a, to: app-b, label: Start }
+      - { id: notify, from: person-a, to: system-d, label: Notify }
+  - id: view-b
+    kind: dynamic
+    title: View B
+    style: sequence
+    placements:
+      - { element: app-b, x: 180, y: 100 }
+      - { element: system-d, x: 360, y: 100 }
+    relationships: []
+    steps:
+      - { id: report, from: app-b, to: system-d, label: Report }
+  - id: operations
+    kind: landscape
+    title: Operations
+    placements:
+      - { element: person-a, x: 140, y: 160 }
+      - { element: app-b, x: 420, y: 160 }
+      - { element: system-d, x: 700, y: 160 }
+    relationships: [app-link, notify-link]
+  - id: environment-b
+    kind: deployment
+    title: Environment B
+    placements:
+      - { element: host-a, x: 320, y: 180 }
+      - { element: host-b, x: 660, y: 180 }
+      - { element: person-a, x: 120, y: 440 }
+      - { element: system-d, x: 680, y: 440 }
+    relationships: [notify-link]
+  - id: host-a-deployment
+    kind: deployment
+    title: Host A deployment
+    scope: { element: host-a }
+    placements: []
+    relationships: [app-link, notify-link]
+    instances:
+      - { id: first-copy, element: app-b, count: 2, x: 320, y: 200 }
+  - id: host-b-deployment
+    kind: deployment
+    title: Host B deployment
+    scope: { element: host-b }
+    placements: []
+    relationships: [app-link]
+    instances:
+      - { id: second-copy, element: app-b, count: 3, x: 660, y: 200 }

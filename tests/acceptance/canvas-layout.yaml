@@ -1,0 +1,60 @@
+format: archie-model
+version: 1
+theme: archie-light-1
+name: Canvas layout
+focalSystem: system-b
+elements:
+  - { id: person-a, kind: person, name: Person A, responsibility: Reviews orders }
+  - { id: system-b, kind: system, name: System B, responsibility: Handles orders }
+  - { id: system-c, kind: system, name: System C, responsibility: Archives orders }
+  - { id: application-a, kind: container, name: Application A, responsibility: Reviews orders }
+  - { id: application-b, kind: container, name: Application B, responsibility: Records orders }
+  - {
+      id: data-store-b,
+      kind: container,
+      shape: cylinder,
+      name: Data Store B,
+      responsibility: Stores orders,
+    }
+relationships:
+  - { id: records, source: application-b, target: data-store-b, label: Stores a record }
+diagrams:
+  - id: context
+    kind: context
+    title: System context
+    placements:
+      - { element: person-a, x: 50, y: 130 }
+      - { element: system-b, x: 380, y: 130 }
+      - { element: system-c, x: 800, y: 130 }
+    relationships: []
+  - id: containers-system-b
+    kind: container
+    title: System B containers
+    scope: { element: system-b }
+    placements:
+      - { element: application-a, x: 260, y: 310 }
+      - { element: application-b, x: 220, y: 170, size: { width: 100, height: 60 } }
+      - { element: data-store-b, x: 460, y: 170 }
+    relationships: [records]
+  - id: components-application-a
+    kind: component
+    title: Application A components
+    scope: { element: application-a }
+    placements:
+      - { element: application-b, x: 30, y: 60 }
+      - { element: data-store-b, x: 300, y: 60 }
+    relationships: [records]
+  - id: landscape-a
+    kind: landscape
+    title: Landscape A
+    placements:
+      - { element: person-a, x: -170, y: 120 }
+      - { element: system-b, x: 80, y: 80 }
+      - { element: system-c, x: 1320, y: 130 }
+    relationships: []
+  - id: landscape-b
+    kind: landscape
+    title: Landscape B
+    placements:
+      - { element: system-b, x: 200, y: 100 }
+    relationships: []

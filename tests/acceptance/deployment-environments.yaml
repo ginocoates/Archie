@@ -1,0 +1,34 @@
+format: archie-model
+version: 1
+name: Model A
+theme: archie-light-1
+focalSystem: system-a
+elements:
+  - id: person-a
+    kind: person
+    name: Person A
+    responsibility: Operates the platform
+  - id: system-a
+    kind: system
+    name: System A
+    responsibility: Serves the requests
+relationships:
+  - id: arrow-1
+    source: person-a
+    target: system-a
+    label: Uses the system
+diagrams:
+  # The bare context (feature :3): "Model A defines Application A and has no
+  # deployment diagrams" — the starting state for the first environment.
+  - id: context
+    kind: context
+    title: System context
+    placements:
+      - element: person-a
+        x: 60
+        y: 120
+      - element: system-a
+        x: 340
+        y: 120
+    relationships:
+      - arrow-1

@@ -1,0 +1,44 @@
+# Local workspaces, toolchains and verification evidence
+/.agents/
+/.codex/
+/skills-lock.json
+/.scratch/
+/.aws/
+.env
+.env.*
+!.env.example
+!.env.*.example
+playwright-report/
+test-results/
+
+# npm, Next.js, TypeScript and Cargo build products
+node_modules/
+.pnpm-store/
+.next/
+*.tsbuildinfo
+target/
+
+# Packaged apps, web distributions and release archives
+dist/
+*.app/
+*.dSYM/
+*.dmg
+*.pkg
+*.zip
+*.tar.gz
+
+# OS metadata, logs and temporary files
+.DS_Store
+._*
+Thumbs.db
+__pycache__/
+.venv/
+*.py[cod]
+*.log
+*.tmp
+*.swp
+*~
+
+# Production desktop packages and generated Next.js declarations
+/apps/desktop/out/
+/apps/web/next-env.d.ts

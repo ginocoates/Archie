@@ -1,0 +1,23 @@
+{
+  "name": "@archie/web",
+  "version": "0.1.1",
+  "private": true,
+  "scripts": {
+    "build": "next build",
+    "dev": "next dev",
+    "start": "next start"
+  },
+  "dependencies": {
+    "@archie/editor": "workspace:*",
+    "@archie/model": "workspace:*",
+    "next": "15.5.29",
+    "openid-client": "6.9.1",
+    "pg": "8.23.1",
+    "react": "19.1.10",
+    "react-dom": "19.1.10"
+  },
+  "devDependencies": {
+    "@types/pg": "8.20.0",
+    "jose": "6.2.12"
+  }
+}

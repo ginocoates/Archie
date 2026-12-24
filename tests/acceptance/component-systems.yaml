@@ -1,0 +1,90 @@
+# Ticket #9 (component authoring and interface connections) fixture: a two-system
+# hierarchy for #9's rendered and desktop suites. System A (focal) → containers
+# (Application A with NO components + Data Store A) → Application A components
+# (empty — the tests author components there live); System B → containers
+# (Application B) → Application B components (Component C, Component D + the
+# protocol-only Interface B relationship, pre-authored for the "expand the
+# second system" scenario). Data Store A sits within the empty component
+# boundary's footprint, so drilling into Application A exercises the parent-shape
+# displacement (ADR 0015). Frozen fixtures are never edited; this is #9's own
+# fixture and is copied to temp dirs by the desktop suite.
+format: archie-model
+version: 1
+theme: archie-light-1
+name: Component fixture
+focalSystem: system-a
+elements:
+  - id: system-a
+    kind: system
+    name: System A
+    responsibility: Hosts the service under test
+  - id: system-b
+    kind: system
+    name: System B
+    responsibility: Provides a related service
+  - id: application-a
+    kind: container
+    name: Application A
+    responsibility: Hosts the request components
+  - id: data-store-a
+    kind: container
+    shape: cylinder
+    name: Data Store A
+    responsibility: Stores the service data
+  - id: application-b
+    kind: container
+    name: Application B
+    responsibility: Hosts the reporting components
+  - id: component-c
+    kind: component
+    name: Component C
+    responsibility: Builds the report
+  - id: component-d
+    kind: component
+    name: Component D
+    responsibility: Stores the report records
+relationships:
+  - { id: linked-systems, source: system-a, target: system-b, label: Consults service }
+  - { id: linked-store, source: application-a, target: data-store-a, label: Reads data }
+  - id: component-c-interface
+    source: component-c
+    target: component-d
+    label: ""
+    protocol: Interface B
+diagrams:
+  - id: context
+    kind: context
+    title: System context
+    placements:
+      - { element: system-a, x: 200, y: 140 }
+      - { element: system-b, x: 560, y: 140 }
+    relationships: [linked-systems]
+  - id: containers-system-a
+    kind: container
+    title: System A containers
+    scope: { element: system-a }
+    placements:
+      - { element: application-a, x: 200, y: 160 }
+      - { element: data-store-a, x: 520, y: 160 }
+    relationships: [linked-store]
+  - id: components-application-a
+    kind: component
+    title: Application A components
+    scope: { element: application-a }
+    placements: []
+    relationships: []
+  - id: containers-system-b
+    kind: container
+    title: System B containers
+    scope: { element: system-b }
+    placements:
+      - { element: application-b, x: 200, y: 160 }
+    relationships: []
+  - id: components-application-b
+    kind: component
+    title: Application B components
+    scope: { element: application-b }
+    placements:
+      - { element: component-c, x: 200, y: 160 }
+      - { element: component-d, x: 520, y: 160 }
+    relationships: [component-c-interface]

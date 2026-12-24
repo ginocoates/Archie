@@ -1,0 +1,165 @@
+format: archie-model
+version: 1
+name: Shared facts
+theme: archie-light-1
+focalSystem: null
+elements:
+  - id: person-a
+    kind: person
+    name: Person A
+    responsibility: ""
+    shape: box
+    technology: ""
+  - id: system-a
+    kind: system
+    name: System A
+    responsibility: ""
+    shape: box
+    technology: ""
+  - id: system-d
+    kind: system
+    name: System D
+    responsibility: ""
+    shape: box
+    technology: ""
+  - id: container-b
+    kind: container
+    name: Application B
+    responsibility: ""
+    shape: box
+    technology: Technology C
+relationships:
+  - id: relationship-c
+    source: person-a
+    target: system-a
+    label: Uses
+diagrams:
+  - id: context
+    kind: context
+    title: System context
+    placements:
+      - x: 0
+        y: 120
+        element: person-a
+      - x: 300
+        y: 120
+        element: system-a
+      - x: 600
+        y: 120
+        element: system-d
+    relationships: []
+  - id: containers-system-a
+    kind: container
+    title: System A containers
+    scope:
+      element: system-a
+    placements:
+      - x: 260
+        y: 120
+        element: container-b
+    relationships: []
+  - id: containers-system-d
+    kind: container
+    title: System D containers
+    scope:
+      element: system-d
+    placements: []
+    relationships: []
+  - id: components-container-b
+    kind: component
+    title: Application B components
+    scope:
+      element: container-b
+    placements: []
+    relationships: []
+  - id: view-a
+    kind: dynamic
+    title: View A
+    style: numbered
+    placements:
+      - x: 80
+        y: 40
+        element: container-b
+        fill: "#ec861e"
+      - x: 620
+        y: 120
+        element: system-a
+    relationships: []
+    steps:
+      - id: start
+        from: container-b
+        to: system-a
+        label: Start
+      - id: finish
+        from: container-b
+        to: system-a
+        label: Finish
+  - id: view-b
+    kind: dynamic
+    title: View B
+    style: sequence
+    placements:
+      - x: 320
+        y: 100
+        element: container-b
+        fill: "#345fdd"
+      - x: 620
+        y: 120
+        element: system-a
+    relationships: []
+    steps:
+      - id: check
+        from: container-b
+        to: system-a
+        label: Check input
+  - id: host-a
+    kind: deployment
+    title: Host A
+    placements: []
+    relationships: []
+    instances:
+      - id: replica-a
+        element: container-b
+        count: 1
+        x: 150
+        y: 120
+  - id: host-b
+    kind: deployment
+    title: Host B
+    placements: []
+    relationships: []
+    instances:
+      - id: replica-b
+        element: container-b
+        count: 4
+        x: 300
+        y: 120
+      - id: replica-c
+        element: container-b
+        count: 1
+        x: 650
+        y: 120
+  - id: landscape-a
+    kind: landscape
+    title: Landscape A
+    placements:
+      - x: 120
+        y: 80
+        element: person-a
+      - x: 450
+        y: 80
+        element: system-a
+    relationships:
+      - relationship-c
+  - id: landscape-b
+    kind: landscape
+    title: Landscape B
+    placements:
+      - x: 120
+        y: 80
+        element: person-a
+      - x: 450
+        y: 80
+        element: system-a
+    relationships:
+      - relationship-c

@@ -1,0 +1,59 @@
+format: archie-model
+version: 1
+name: Portable handoff
+theme: archie-charcoal-amber-1
+focalSystem: system-a
+elements:
+  - { id: system-a, kind: system, name: System A, responsibility: Système de réservation }
+  - { id: app-a, kind: container, name: Application A, responsibility: "012" }
+  - { id: system-b, kind: system, name: System B, responsibility: Stores requests }
+  - {
+      id: container-b,
+      kind: container,
+      name: Application B,
+      responsibility: "2026-12-12",
+      technology: "on",
+    }
+  - { id: store-b, kind: container, name: Data Store B, responsibility: "yes", shape: cylinder }
+  - { id: host-a, kind: node, name: Host A, responsibility: Runs Application A }
+relationships:
+  - { id: relationship-b, source: container-b, target: store-b, label: Writes rows }
+diagrams:
+  - id: context
+    kind: context
+    title: System context
+    placements:
+      - { element: system-a, x: 130, y: 90 }
+      - { element: system-b, x: 660, y: 180 }
+    relationships: []
+  - id: containers-system-a
+    kind: container
+    title: System A containers
+    scope: { element: system-a }
+    placements:
+      - { element: app-a, x: 280, y: 160 }
+    relationships: []
+  - id: containers-system-b
+    kind: container
+    title: View A
+    customTitle: true
+    scope: { element: system-b }
+    placements:
+      - { element: container-b, x: 40, y: 60, size: { width: 180, height: 80 } }
+      - { element: store-b, x: 390, y: 154 }
+    relationships: [relationship-b]
+  - id: production
+    kind: deployment
+    title: Production
+    placements:
+      - { element: host-a, x: 320, y: 180 }
+    relationships: []
+    instances: []
+  - id: host-a-deployment
+    kind: deployment
+    title: Host A
+    scope: { element: host-a }
+    placements: []
+    relationships: []
+    instances:
+      - { id: app-a-instance, element: app-a, count: 1, x: 200, y: 180 }

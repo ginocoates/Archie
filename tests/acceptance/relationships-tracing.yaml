@@ -1,0 +1,82 @@
+# Ticket #12 relationship-tracing fixture: a system context carrying the
+# summary arrow "Uses the system" (Person A → System A) and its saved
+# collapsed container view — System A containers — with two authored children
+# explicitly grouped under the summary (ADR 0004): "Sends a request"
+# (Person A → Application A) and "Sends input" (Person A → Application C).
+# Person A is also placed on the container view so the one-level-down
+# component view ghosts them as a valid endpoint (feature :17). Frozen
+# fixtures are never edited; this is #12's own fixture.
+format: archie-model
+version: 1
+theme: archie-light-1
+name: Relationship tracing fixture
+focalSystem: system-a
+elements:
+  - id: person-a
+    kind: person
+    name: Person A
+    responsibility: Requests the service
+  - id: system-a
+    kind: system
+    name: System A
+    responsibility: Provides the service under test
+  - id: system-b
+    kind: system
+    name: System B
+    responsibility: Provides a related service
+  - id: application-a
+    kind: container
+    name: Application A
+    responsibility: Handles requests
+  - id: application-c
+    kind: container
+    name: Application C
+    responsibility: Receives input
+relationships:
+  - id: arrow-1
+    source: person-a
+    target: system-a
+    label: Uses the system
+  - id: arrow-2
+    source: person-a
+    target: application-a
+    label: Sends a request
+    parent: { arrow: arrow-1 }
+  - id: arrow-3
+    source: person-a
+    target: application-c
+    label: Sends input
+    parent: { arrow: arrow-1 }
+  # Ticket #78: a child-view arrow whose TARGET is a parent-context shape — on
+  # the containers view System B renders as a ghost, so this arrow anchors on a
+  # ghost endpoint and must follow it when the author moves it.
+  - id: arrow-4
+    source: application-c
+    target: system-b
+    label: Feeds the related service
+  - {
+      id: application-dependency,
+      source: application-a,
+      target: application-c,
+      label: Requests input,
+    }
+diagrams:
+  - id: context
+    kind: context
+    title: System context
+    placements:
+      - { element: person-a, x: 80, y: 140 }
+      - { element: system-a, x: 440, y: 140 }
+      - { element: system-b, x: 780, y: 140 }
+    relationships: [arrow-1]
+  - id: containers-system-a
+    kind: container
+    title: System A containers
+    scope: { element: system-a }
+    placements:
+      - { element: person-a, x: 80, y: 200 }
+      - { element: application-a, x: 440, y: 200 }
+      - { element: application-c, x: 780, y: 200 }
+    relationships: [arrow-2, arrow-3, arrow-4, application-dependency]
+    arrowLayouts:
+      - { arrow: arrow-4, route: straight, label: { x: 1040, y: 140 } }

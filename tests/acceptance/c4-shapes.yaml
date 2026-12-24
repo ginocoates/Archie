@@ -1,0 +1,134 @@
+format: archie-model
+version: 1
+theme: archie-light-1
+name: Shop platform
+focalSystem: shop
+elements:
+  - id: shopper
+    kind: person
+    name: Shopper
+    responsibility: Browses and buys
+  - id: shop
+    kind: system
+    name: Shop platform
+    responsibility: Sells goods
+  - id: payments
+    kind: system
+    name: Payments provider
+    responsibility: Takes payments
+  - id: warehouse
+    kind: system
+    name: Warehouse
+    responsibility: Stores and ships stock
+  - id: warehouse-staff
+    kind: person
+    name: Warehouse staff
+    responsibility: Scans stock
+  # Container roles, one per silhouette (ticket #54).
+  - id: web-ui
+    kind: container
+    name: Storefront web UI
+    responsibility: Single-page shop interface
+    technology: React
+    shape: browser
+  - id: api
+    kind: container
+    name: Shop API
+    responsibility: Serves the shop
+    technology: Node.js
+    shape: shell
+  - id: assets
+    kind: container
+    name: Static assets
+    responsibility: Images and bundles
+    shape: folder
+  - id: orders-db
+    kind: container
+    name: Orders database
+    responsibility: Stores orders
+    shape: cylinder
+  - id: media-store
+    kind: container
+    name: Media store
+    responsibility: Holds uploaded images
+    shape: bucket
+  - id: legacy-job
+    kind: container
+    name: Legacy import job
+    responsibility: Imports stock from CSV
+    # No shape: the generic rounded box.
+  - id: analytics
+    kind: container
+    name: Real-time analytics pipeline
+    responsibility: Streams shop events
+    technology: Kafka
+    # Generic box with a long name: exercises multiline name wrapping.
+  - id: scanner-ui
+    kind: container
+    name: Scanner app
+    responsibility: Staff scanning screen
+    shape: browser
+  - id: stock-db
+    kind: container
+    name: Stock database
+    responsibility: Records stock levels
+    shape: cylinder
+relationships:
+  - id: browses
+    source: shopper
+    target: shop
+    label: Browses
+  - id: pays
+    source: shop
+    target: payments
+    label: Pays via
+  - id: scans
+    source: warehouse-staff
+    target: stock-db
+    label: Scans stock
+  - id: calls
+    source: web-ui
+    target: api
+    label: Calls
+  - id: records
+    source: api
+    target: orders-db
+    label: Records
+  - id: holds
+    source: api
+    target: media-store
+    label: Holds
+diagrams:
+  - id: context
+    kind: context
+    title: System context
+    placements:
+      - { element: shopper, x: 80, y: 120 }
+      - { element: shop, x: 420, y: 120 }
+      - { element: payments, x: 760, y: 120 }
+      - { element: warehouse, x: 420, y: 380 }
+    relationships: [browses, pays]
+  - id: containers-shop
+    kind: container
+    title: Shop platform containers
+    scope: { element: shop }
+    placements:
+      - { element: web-ui, x: 80, y: 80 }
+      - { element: api, x: 420, y: 80 }
+      - { element: assets, x: 760, y: 80 }
+      - { element: orders-db, x: 80, y: 400 }
+      - { element: media-store, x: 420, y: 400 }
+      - { element: legacy-job, x: 760, y: 400 }
+      - { element: analytics, x: 80, y: 720 }
+    relationships: [calls, records, holds]
+  # A mixed scoped drawing: the person stays outside the system boundary
+  # while the owned containers stay inside it (ticket #54).
+  - id: containers-warehouse
+    kind: container
+    title: Warehouse containers
+    scope: { element: warehouse }
+    placements:
+      - { element: warehouse-staff, x: 80, y: 80 }
+      - { element: scanner-ui, x: 420, y: 80 }
+      - { element: stock-db, x: 420, y: 400 }
+    relationships: [scans]

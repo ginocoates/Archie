@@ -1,0 +1,153 @@
+format: archie-model
+version: 1
+theme: archie-charcoal-amber-1
+name: Transfer architecture
+focalSystem: system-a
+elements:
+  - { id: person-a, kind: person, name: Person A, responsibility: Submits requests }
+  - { id: system-a, kind: system, name: System A, responsibility: Processes orders }
+  - { id: system-b, kind: system, name: System B, responsibility: Returns delivery status }
+  - { id: application-a, kind: container, name: Application A, responsibility: Runs the service }
+  - { id: container-b, kind: container, name: Application B, responsibility: Receives orders }
+  - { id: application-c, kind: container, name: Application C, responsibility: Receives input }
+  - {
+      id: store-a,
+      kind: container,
+      name: Data Store A,
+      shape: cylinder,
+      responsibility: Stores order data,
+    }
+  - { id: component-a, kind: component, name: Component A, responsibility: Forwards input }
+  - { id: component-b, kind: component, name: Component B, responsibility: Applies the interface }
+  - { id: class-d, kind: class, name: Class D, responsibility: "apply(value): Result" }
+  - { id: interface-b, kind: interface, name: Interface B, responsibility: "apply(value): Result" }
+  - { id: test-host, kind: node, name: Test Host, responsibility: Runs one application instance }
+  - { id: host-a, kind: node, name: Host A, responsibility: Runs four application replicas }
+relationships:
+  - { id: context-summary, source: person-a, target: system-a, label: Uses the system }
+  - { id: delivery-status, source: system-a, target: system-b, label: Requests status }
+  - {
+      id: sends-request,
+      source: person-a,
+      target: application-a,
+      label: Sends a request,
+      parent: { arrow: context-summary },
+    }
+  - {
+      id: sends-input,
+      source: person-a,
+      target: application-c,
+      label: Sends input,
+      parent: { arrow: context-summary },
+    }
+  - {
+      id: writes-data,
+      source: application-a,
+      target: store-a,
+      label: Writes data,
+      protocol: SQL/TLS,
+    }
+  - { id: named-interface, source: component-a, target: component-b, label: Calls Interface B }
+  - { id: implements, source: class-d, target: interface-b, label: Implements }
+  - { id: unlabelled, source: system-a, target: system-b, label: "" }
+diagrams:
+  - id: context
+    kind: context
+    title: System context
+    placements:
+      - { element: person-a, x: 70, y: 150 }
+      - { element: system-a, x: 392, y: 150 }
+      - { element: system-b, x: 714, y: 150 }
+    relationships: [context-summary, delivery-status]
+  - id: containers-system-a
+    kind: container
+    title: System A containers
+    scope: { element: system-a }
+    placements:
+      - { element: person-a, x: -270, y: 150 }
+      - { element: application-a, x: 315, y: 180 }
+      - { element: container-b, x: 315, y: 390 }
+      - { element: application-c, x: 40, y: 60, size: { width: 180, height: 80 } }
+      - { element: store-a, x: 675, y: 180 }
+    relationships: [sends-request, sends-input, writes-data]
+    arrowLayouts:
+      - { arrow: sends-input, route: curved, label: { x: -92, y: 30 } }
+  - id: components-application-a
+    kind: component
+    title: Application A components
+    scope: { element: application-a }
+    placements:
+      - { element: component-a, x: 160, y: 180 }
+      - { element: component-b, x: 500, y: 180 }
+    relationships: [named-interface]
+  - id: code-component-b
+    kind: code
+    title: Component B code
+    scope: { element: component-b }
+    placements:
+      - { element: class-d, x: 170, y: 180 }
+      - { element: interface-b, x: 520, y: 180 }
+    relationships: [implements]
+  - id: landscape-a
+    kind: landscape
+    title: Landscape A
+    placements:
+      - { element: system-a, x: 130, y: 150 }
+      - { element: system-b, x: 510, y: 150 }
+      - { element: application-a, x: 300, y: 350, fill: "#ec861e" }
+    relationships: [unlabelled]
+    visualGroups:
+      - { id: group-b, label: Group B, members: [system-a, application-a] }
+    notes:
+      - { id: review-note, x: 630, y: 335, text: Review in June }
+    key:
+      explanations: { fill-ec861e: Orange = reviewed }
+      notes: []
+  - id: view-a
+    kind: dynamic
+    title: View A
+    style: numbered
+    placements:
+      - { element: application-a, x: 155, y: 150, fill: "#ec861e" }
+      - { element: system-b, x: 515, y: 150 }
+    relationships: []
+    steps:
+      - { id: start, from: application-a, to: system-b, label: Start }
+      - { id: finish, from: application-a, to: system-b, label: Finish }
+  - id: view-b
+    kind: dynamic
+    title: View B
+    style: sequence
+    placements:
+      - { element: application-a, x: 155, y: 150 }
+      - { element: system-b, x: 515, y: 150 }
+    relationships: []
+    steps:
+      - { id: check, from: application-a, to: system-b, label: Check input }
+      - { id: accept, from: system-b, to: application-a, label: Accept }
+  - id: environment-a
+    kind: deployment
+    title: Environment A
+    placements: [{ element: test-host, x: 320, y: 180 }]
+    relationships: []
+    instances: []
+  - id: environment-b
+    kind: deployment
+    title: Environment B
+    placements: [{ element: host-a, x: 320, y: 180 }]
+    relationships: []
+    instances: []
+  - id: test-host-deployment
+    kind: deployment
+    title: Test Host
+    scope: { element: test-host }
+    placements: []
+    relationships: []
+    instances: [{ id: replica-test, element: application-a, count: 1, x: 200, y: 180 }]
+  - id: host-a-deployment
+    kind: deployment
+    title: Host A
+    scope: { element: host-a }
+    placements: []
+    relationships: []
+    instances: [{ id: replica-host-a, element: application-a, count: 4, x: 200, y: 180 }]

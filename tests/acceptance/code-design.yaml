@@ -1,0 +1,147 @@
+# Ticket #10 (design code constructs inside a component) fixture: a one-system
+# hierarchy whose component diagram carries five components, each owning its
+# single code diagram (the C4 hierarchy floor):
+#   Component A — code view with Class D (drill target for :146).
+#   Component C — code view with Class B and Interface B, operation
+#                 "apply(value): Result" (the implements arrow is drawn live
+#                 for :152).
+#   Component E — code view with TableA (primary key id) and TableB (parent_id)
+#                 (the foreign-key relationship is drawn live for :159).
+#   Component F — code view with the type Result (the function is added live
+#                 for :165).
+#   Component G — code view ships EMPTY (:105): the tests author an interface,
+#                 a class and their implements relationship there live
+#                 (:110/:115/:120).
+# Component G sits between the other four on the component diagram, so its code
+# view keeps its connected neighbors C and F while hiding A and E. The
+# unrelated system on the context diagram must not leak into a code view.
+format: archie-model
+version: 1
+theme: archie-light-1
+name: Code design fixture
+focalSystem: system-a
+elements:
+  - id: system-a
+    kind: system
+    name: System A
+    responsibility: Hosts the service under test
+  - id: other-system
+    kind: system
+    name: Other system
+    responsibility: Unrelated to the code scope
+  - id: application-a
+    kind: container
+    name: Application A
+    responsibility: Hosts the components
+  - id: component-a
+    kind: component
+    name: Component A
+    responsibility: Handles orders
+  - id: component-c
+    kind: component
+    name: Component C
+    responsibility: Applies operations
+  - id: component-e
+    kind: component
+    name: Component E
+    responsibility: Stores the records
+  - id: component-f
+    kind: component
+    name: Component F
+    responsibility: Transforms values
+  - id: component-g
+    kind: component
+    name: Component G
+    responsibility: Awaits its design
+  # Code constructs (archie #10): the detail rides the responsibility field —
+  # an operation signature, attributes, or a table's columns and keys.
+  - id: class-d
+    kind: class
+    name: Class D
+    # Quoted: a plain YAML scalar cannot contain ": ".
+    responsibility: "orderId: string"
+  - id: class-b
+    kind: class
+    name: Class B
+    responsibility: "value: number"
+  - id: interface-b
+    kind: interface
+    name: Interface B
+    responsibility: "apply(value): Result"
+  - id: table-a
+    kind: table
+    name: TableA
+    responsibility: id (PK)
+  - id: table-b
+    kind: table
+    name: TableB
+    responsibility: parent_id
+  - id: type-result
+    kind: type
+    name: Result
+    responsibility: "value: number"
+relationships:
+  - { id: code-parent-in, source: component-c, target: component-g, label: Invokes }
+  - { id: code-parent-out, source: component-g, target: component-f, label: Transforms }
+diagrams:
+  - id: context
+    kind: context
+    title: System context
+    placements:
+      - { element: system-a, x: 200, y: 140 }
+      - { element: other-system, x: 1550, y: -700 }
+    relationships: []
+  - id: containers-system-a
+    kind: container
+    title: System A containers
+    scope: { element: system-a }
+    placements:
+      - { element: application-a, x: 200, y: 160 }
+    relationships: []
+  - id: components-container-a
+    kind: component
+    title: Application A components
+    scope: { element: application-a }
+    placements:
+      - { element: component-a, x: 120, y: 80 }
+      - { element: component-e, x: 360, y: 80 }
+      - { element: component-c, x: 120, y: 200 }
+      - { element: component-f, x: 360, y: 200 }
+      - { element: component-g, x: 240, y: 320 }
+    relationships: [code-parent-in, code-parent-out]
+  - id: code-component-a
+    kind: code
+    title: Component A code
+    scope: { element: component-a }
+    placements:
+      - { element: class-d, x: 120, y: 80 }
+    relationships: []
+  - id: code-component-c
+    kind: code
+    title: Component C code
+    scope: { element: component-c }
+    placements:
+      - { element: class-b, x: 60, y: 200 }
+      - { element: interface-b, x: 280, y: 200 }
+    relationships: []
+  - id: code-component-e
+    kind: code
+    title: Component E code
+    scope: { element: component-e }
+    placements:
+      - { element: table-a, x: 300, y: 80 }
+      - { element: table-b, x: 520, y: 80 }
+    relationships: []
+  - id: code-component-f
+    kind: code
+    title: Component F code
+    scope: { element: component-f }
+    placements:
+      - { element: type-result, x: 340, y: 200 }
+    relationships: []
+  - id: code-component-g
+    kind: code
+    title: Component G code
+    scope: { element: component-g }
+    placements: []
+    relationships: []

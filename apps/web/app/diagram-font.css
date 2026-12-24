@@ -1,0 +1,13 @@
+/* BIZ UDGothic Regular, versioned in the repository with its OFL license. */
+@font-face {
+  font-family: ArchieJP;
+  src: url("../../../packages/editor/assets/japanese/BIZUDGothic-Regular.ttf") format("truetype");
+  font-display: block;
+}
+
+@font-face {
+  font-family: ArchieSketch;
+  src: url("../../../packages/editor/assets/handwriting/ShantellSans-Informal-Regular.ttf")
+    format("truetype");
+  font-display: block;
+}

@@ -1,0 +1,25 @@
+{
+  "name": "@archie/editor",
+  "version": "0.1.1",
+  "private": true,
+  "exports": {
+    "./context": "./src/ContextEditor.tsx",
+    "./style": "./src/context.css",
+    "./authority": "./src/authority.ts",
+    "./diagram-lint": "./src/diagram-lint.ts",
+    "./scene": "./src/scene.ts",
+    "./arrow-path-svg": "./src/arrow-path-svg.ts",
+    "./drawing-edit": "./src/shape-label-moves.ts",
+    "./diagram-screenshot": "./src/export/diagram-screenshot.ts",
+    "./export-contract": "./src/export/contract.ts",
+    "./export-publish": "./src/export/publish-browser.ts",
+    "./deletion-review": "./src/deletion-review.ts"
+  },
+  "dependencies": {
+    "@archie/model": "workspace:*",
+    "jspdf": "4.2.1",
+    "react": "19.1.10",
+    "react-dom": "19.1.10",
+    "svg2pdf.js": "2.9.0"
+  }
+}

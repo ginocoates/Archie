@@ -1,0 +1,2038 @@
+%YAML 1.2
+---
+format: archie-model
+version: 1
+name: Archie — Production Architecture
+theme: archie-light-1
+presentation:
+  style: hand-drawn
+  font: draw
+  fontSize: 12
+focalSystem: archie
+elements:
+  - id: architect-engineer
+    kind: person
+    name: Architect / Engineer
+    responsibility: Authors, reviews and transfers architecture models
+    shape: box
+    technology: ""
+  - id: archie
+    kind: system
+    name: Archie
+    responsibility: Creates, edits, stores and exports C4 architecture models in desktop and hosted editions
+    shape: box
+    technology: ""
+  - id: external-local-agent
+    kind: system
+    name: External Local Agent
+    responsibility: Uses MCP to author in an approved desktop model
+    shape: box
+    technology: ""
+  - id: identity-provider
+    kind: system
+    name: Identity Provider
+    responsibility: Authenticates hosted authors and handles account recovery
+    shape: box
+    technology: ""
+  - id: desktop-editor
+    kind: container
+    name: Desktop Editor
+    responsibility: Presents and edits diagrams offline
+    shape: box
+    technology: Chromium · React · SVG
+  - id: local-mcp-bridge
+    kind: container
+    name: Local MCP Bridge
+    responsibility: Adapts an agent's stdio MCP transport to an approved desktop session
+    shape: box
+    technology: Electron executable · MCP · local IPC
+  - id: desktop-host
+    kind: container
+    name: Desktop Host
+    responsibility: Owns the desktop session, edit authority and local project files
+    shape: box
+    technology: Electron · Node.js
+  - id: project-file
+    kind: container
+    name: Project File
+    responsibility: Stores the portable authored model and layout
+    shape: folder
+    technology: YAML · local filesystem
+  - id: web-editor
+    kind: container
+    name: Web Editor
+    responsibility: Edits hosted models and recovers interrupted browser work
+    shape: box
+    technology: Browser · React · SVG
+  - id: browser-work-store
+    kind: container
+    name: Browser Work Store
+    responsibility: Keeps account-bound pending work and cached editor shell
+    shape: cylinder
+    technology: IndexedDB
+  - id: hosted-application
+    kind: container
+    name: Hosted Application
+    responsibility: Authenticates authors and authorises hosted model operations
+    shape: box
+    technology: Next.js · Node.js
+  - id: private-model-store
+    kind: container
+    name: Private Model Store
+    responsibility: Persists owner-scoped models and write receipts
+    shape: cylinder
+    technology: PostgreSQL
+  - id: session-gate
+    kind: component
+    name: Session Gate
+    responsibility: Checks agent scope, approval and navigation before edits
+    shape: box
+    technology: TypeScript
+  - id: command-coordinator
+    kind: component
+    name: Command Coordinator
+    responsibility: Orders commands, session transitions and commit checks
+    shape: box
+    technology: TypeScript
+  - id: model-kernel
+    kind: component
+    name: Model Kernel
+    responsibility: Validates and applies reversible changes to model values
+    shape: box
+    technology: TypeScript · @archie/model
+  - id: file-repository
+    kind: component
+    name: File Repository
+    responsibility: Owns file path, fingerprint and atomic replacement
+    shape: box
+    technology: Node.js · native adapter
+  - id: view-publisher
+    kind: component
+    name: View Publisher
+    responsibility: Publishes accepted state and waits for the rendered frame
+    shape: box
+    technology: TypeScript · IPC
+  - id: modelrevision
+    kind: type
+    name: ModelRevision
+    responsibility: modelId, revision, graph and diagrams; immutable facts at one revision
+    shape: box
+    technology: ""
+  - id: editintent
+    kind: type
+    name: EditIntent
+    responsibility: baseRevision, targetDiagram, operation and arguments; requested change
+    shape: box
+    technology: ""
+  - id: modelkernel
+    kind: class
+    name: ModelKernel
+    responsibility: validateIntent(intent), applyIntent(model, intent), previewImpact(model, intent)
+    shape: box
+    technology: ""
+  - id: changeset
+    kind: type
+    name: ChangeSet
+    responsibility: before/after values, changed IDs, inverse operation and edit label
+    shape: box
+    technology: ""
+  - id: canvas-and-drawing-renderer
+    kind: component
+    name: Canvas and Drawing Renderer
+    responsibility: Renders model depictions, connectors, labels and the diagram key as SVG
+    shape: box
+    technology: React · SVG
+  - id: editor-interaction-controller
+    kind: component
+    name: Editor Interaction Controller
+    responsibility: Coordinates selection, navigation, authoring gestures, properties and menus
+    shape: box
+    technology: React · TypeScript
+  - id: scene-builder
+    kind: component
+    name: Scene Builder
+    responsibility: Projects model and viewport state into positioned canvas shapes and connectors
+    shape: box
+    technology: TypeScript
+  - id: view-exporter
+    kind: component
+    name: View Exporter
+    responsibility: Produces diagram screenshots and SVG or printable PDF exports
+    shape: box
+    technology: TypeScript · Chromium
+  - id: stdio-mcp-adapter
+    kind: component
+    name: Stdio MCP Adapter
+    responsibility: Exposes the MCP server over host-owned stdin and stdout and forwards requests over the private local socket
+    shape: box
+    technology: Node.js · MCP · JSON Lines
+  - id: private-endpoint-broker
+    kind: component
+    name: Private Endpoint Broker
+    responsibility: Creates the authenticated local socket endpoint and bridges agent traffic to the desktop session
+    shape: box
+    technology: Node.js IPC · private socket
+  - id: mcp-tool-dispatcher
+    kind: component
+    name: MCP Tool Dispatcher
+    responsibility: Validates protocol requests and routes supported authoring tools to desktop session operations
+    shape: box
+    technology: TypeScript
+  - id: agent-access-controller
+    kind: component
+    name: Agent Access Controller
+    responsibility: Gates the connected agent on model approval, session scope and navigation authority
+    shape: box
+    technology: TypeScript
+  - id: hosted-editor-ui
+    kind: component
+    name: Hosted Editor UI
+    responsibility: Presents the architecture canvas, navigator, properties and editing controls
+    shape: box
+    technology: Next.js · React · SVG
+  - id: hosted-model-authority
+    kind: component
+    name: Hosted Model Authority
+    responsibility: Applies edits, manages history and coordinates hosted saves through the editor port
+    shape: box
+    technology: TypeScript
+  - id: browser-recovery-journal
+    kind: component
+    name: Browser Recovery Journal
+    responsibility: Checkpoints pending edits and reconciles interrupted or uncertain saves
+    shape: box
+    technology: IndexedDB
+  - id: hosted-model-client
+    kind: component
+    name: Hosted Model Client
+    responsibility: Sends authenticated model requests and verifies server receipts
+    shape: box
+    technology: HTTP · TypeScript
+  - id: hosted-model-routes
+    kind: component
+    name: Hosted Model Routes
+    responsibility: Serves model library, creation, import, read and mutation endpoints
+    shape: box
+    technology: Next.js · Node.js
+  - id: account-and-session-service
+    kind: component
+    name: Account and Session Service
+    responsibility: Validates sign-in sessions, CSRF proofs and owner access for hosted operations
+    shape: box
+    technology: Node.js · OIDC
+  - id: model-transaction-service
+    kind: component
+    name: Model Transaction Service
+    responsibility: Validates model edits and commits owner-scoped revisions and idempotent write receipts
+    shape: box
+    technology: TypeScript · PostgreSQL
+  - id: recovery-and-import-service
+    kind: component
+    name: Recovery and Import Service
+    responsibility: Handles recovered-copy writes and portable model import/export contracts
+    shape: box
+    technology: TypeScript · PostgreSQL
+  - id: agentaccess
+    kind: class
+    name: AgentAccess
+    responsibility: Owns approval, session scope and peer lifecycle for local agents
+    shape: box
+    technology: ""
+  - id: requirecurrent
+    kind: function
+    name: requireCurrent
+    responsibility: Rejects edits based on stale model or navigation stamps
+    shape: box
+    technology: ""
+  - id: desktopsession
+    kind: class
+    name: DesktopSession
+    responsibility: Serializes edits and file transitions for the active desktop model
+    shape: box
+    technology: ""
+  - id: edithistory
+    kind: class
+    name: EditHistory
+    responsibility: Tracks reversible changes for the active model
+    shape: box
+    technology: ""
+  - id: readbound
+    kind: function
+    name: readBound
+    responsibility: Reads a verified file binding and fingerprint
+    shape: box
+    technology: ""
+  - id: publish
+    kind: function
+    name: publish
+    responsibility: Atomically replaces the selected model file
+    shape: box
+    technology: ""
+  - id: reconcile
+    kind: function
+    name: reconcile
+    responsibility: Verifies an uncertain save and recovery copy
+    shape: box
+    technology: ""
+  - id: desktopport
+    kind: function
+    name: desktopPort
+    responsibility: Adapts desktop IPC to the shared editor port
+    shape: box
+    technology: ""
+  - id: view
+    kind: type
+    name: View
+    responsibility: Carries model, revision, navigation and rendered session state
+    shape: box
+    technology: ""
+  - id: drawingrenderer
+    kind: function
+    name: DrawingRenderer
+    responsibility: Renders the model scene as SVG
+    shape: box
+    technology: ""
+  - id: entitysilhouette
+    kind: function
+    name: EntitySilhouette
+    responsibility: Draws C4 notation symbols
+    shape: box
+    technology: ""
+  - id: contexteditor
+    kind: function
+    name: ContextEditor
+    responsibility: Coordinates editing, navigation, selection and property actions
+    shape: box
+    technology: ""
+  - id: navigatorpanel
+    kind: function
+    name: NavigatorPanel
+    responsibility: Presents scoped drawings and model elements
+    shape: box
+    technology: ""
+  - id: buildscene
+    kind: function
+    name: buildScene
+    responsibility: Projects model and viewport into positioned shapes and connectors
+    shape: box
+    technology: ""
+  - id: resolvearrowpath
+    kind: function
+    name: resolveArrowPath
+    responsibility: Resolves connector geometry for rendering
+    shape: box
+    technology: ""
+  - id: screenshotforframe
+    kind: function
+    name: screenshotForFrame
+    responsibility: Captures the committed drawing frame
+    shape: box
+    technology: ""
+  - id: publishdiagram
+    kind: function
+    name: publishDiagram
+    responsibility: Produces a shareable view export
+    shape: box
+    technology: ""
+  - id: runagentbridge
+    kind: function
+    name: runAgentBridge
+    responsibility: Bridges host-owned stdio to the authenticated local endpoint
+    shape: box
+    technology: ""
+  - id: jsonlines
+    kind: function
+    name: jsonLines
+    responsibility: Reads newline-delimited MCP messages
+    shape: box
+    technology: ""
+  - id: serveagent
+    kind: function
+    name: serveAgent
+    responsibility: Serves authenticated local socket requests to the approved session
+    shape: box
+    technology: ""
+  - id: readendpoint
+    kind: function
+    name: readEndpoint
+    responsibility: Validates the private endpoint and proof token
+    shape: box
+    technology: ""
+  - id: respond
+    kind: function
+    name: respond
+    responsibility: Validates and dispatches MCP protocol requests
+    shape: box
+    technology: ""
+  - id: describediagram
+    kind: function
+    name: describeDiagram
+    responsibility: Returns scoped diagram context for tool callers
+    shape: box
+    technology: ""
+  - id: agentaccess-2
+    kind: class
+    name: AgentAccess
+    responsibility: Manages approval, session scope, navigation and peer access
+    shape: box
+    technology: ""
+  - id: accept
+    kind: function
+    name: accept
+    responsibility: Registers an authorized peer connection
+    shape: box
+    technology: ""
+  - id: hostededitor
+    kind: function
+    name: HostedEditor
+    responsibility: Renders hosted model editing and recovery controls
+    shape: box
+    technology: ""
+  - id: contexteditor-2
+    kind: function
+    name: ContextEditor
+    responsibility: Presents the shared C4 editor surface
+    shape: box
+    technology: ""
+  - id: hostedauthority
+    kind: class
+    name: HostedAuthority
+    responsibility: Implements editor authority, history, saves and recovery coordination
+    shape: box
+    technology: ""
+  - id: write
+    kind: function
+    name: write
+    responsibility: Persists an edit action and reconciles its receipt
+    shape: box
+    technology: ""
+  - id: checkpoint
+    kind: function
+    name: checkpoint
+    responsibility: Stores sequenced recoverable work in IndexedDB
+    shape: box
+    technology: ""
+  - id: settlesaveflight
+    kind: function
+    name: settleSaveFlight
+    responsibility: Reconciles a save flight against the journal
+    shape: box
+    technology: ""
+  - id: hostedenvelope
+    kind: function
+    name: hostedEnvelope
+    responsibility: Creates a hashed, idempotent write envelope
+    shape: box
+    technology: ""
+  - id: hostedpost
+    kind: function
+    name: hostedPost
+    responsibility: Sends hosted requests and validates response shape
+    shape: box
+    technology: ""
+  - id: get
+    kind: function
+    name: GET
+    responsibility: Loads the owner-authorized hosted model
+    shape: box
+    technology: ""
+  - id: post
+    kind: function
+    name: POST
+    responsibility: Creates or saves model state through hosted services
+    shape: box
+    technology: ""
+  - id: startaccount
+    kind: function
+    name: startAccount
+    responsibility: Begins registration or sign-in flow
+    shape: box
+    technology: ""
+  - id: completeaccount
+    kind: function
+    name: completeAccount
+    responsibility: Completes OIDC and establishes a hosted session
+    shape: box
+    technology: ""
+  - id: findsession
+    kind: function
+    name: findSession
+    responsibility: Resolves a valid hosted session
+    shape: box
+    technology: ""
+  - id: hostedtransaction
+    kind: function
+    name: hostedTransaction
+    responsibility: Runs a database transaction with rollback on failure
+    shape: box
+    technology: ""
+  - id: createhostedmodel
+    kind: function
+    name: createHostedModel
+    responsibility: Creates owner-scoped model and write receipt
+    shape: box
+    technology: ""
+  - id: savehostedmodel
+    kind: function
+    name: saveHostedModel
+    responsibility: Validates and commits model revision
+    shape: box
+    technology: ""
+  - id: recoverhostedsave
+    kind: function
+    name: recoverHostedSave
+    responsibility: Reconciles an uncertain hosted write
+    shape: box
+    technology: ""
+  - id: copyhostedrecovery
+    kind: function
+    name: copyHostedRecovery
+    responsibility: Commits a recovered copy
+    shape: box
+    technology: ""
+  - id: decodemodel
+    kind: function
+    name: decodeModel
+    responsibility: Validates a portable model import
+    shape: box
+    technology: ""
+relationships:
+  - id: draws-reviews-and-transfers-models
+    source: architect-engineer
+    target: archie
+    label: Draws, reviews and transfers models
+  - id: authors-in-the-chosen-desktop-model-through-local-mcp
+    source: external-local-agent
+    target: archie
+    label: Authors in the chosen desktop model through local MCP
+  - id: requests-account-registration-and-recovery
+    source: archie
+    target: identity-provider
+    label: Requests account registration and recovery
+  - id: edits-diagrams-offline
+    source: architect-engineer
+    target: desktop-editor
+    label: Edits diagrams offline
+    parent:
+      arrow: draws-reviews-and-transfers-models
+  - id: sends-mcp-requests-over-stdio
+    source: external-local-agent
+    target: local-mcp-bridge
+    label: Sends MCP requests over stdio
+    parent:
+      arrow: authors-in-the-chosen-desktop-model-through-local-mcp
+  - id: calls-the-approved-session-over-local-ipc
+    source: local-mcp-bridge
+    target: desktop-host
+    label: Calls the approved session over local IPC
+    protocol: local IPC
+  - id: sends-typed-editing-intents-over-ipc
+    source: desktop-editor
+    target: desktop-host
+    label: Sends typed editing intents over IPC
+    protocol: IPC
+  - id: publishes-committed-changes-over-ipc
+    source: desktop-host
+    target: desktop-editor
+    label: Publishes committed changes over IPC
+    protocol: IPC
+  - id: opens-and-replaces-selected-file
+    source: desktop-host
+    target: project-file
+    label: Opens and replaces selected file
+    protocol: YAML file I/O
+  - id: edits-hosted-models-in-browser
+    source: architect-engineer
+    target: web-editor
+    label: Edits hosted models in browser
+    parent:
+      arrow: draws-reviews-and-transfers-models
+  - id: records-recoverable-edits-transactionally
+    source: web-editor
+    target: browser-work-store
+    label: Records recoverable edits transactionally
+    protocol: IndexedDB
+  - id: loads-and-saves-via-https
+    source: web-editor
+    target: hosted-application
+    label: Loads and saves via HTTPS
+    protocol: HTTPS
+  - id: checks-identity-via-oidc
+    source: hosted-application
+    target: identity-provider
+    label: Checks identity via OIDC
+    parent:
+      arrow: requests-account-registration-and-recovery
+  - id: commits-owner-scoped-snapshots-via-sql
+    source: hosted-application
+    target: private-model-store
+    label: Commits owner-scoped snapshots via SQL
+    protocol: SQL
+  - id: submits-session-bound-calls
+    source: local-mcp-bridge
+    target: session-gate
+    label: Submits session-bound calls
+    parent:
+      arrow: calls-the-approved-session-over-local-ipc
+  - id: enqueues-authorised-intent
+    source: session-gate
+    target: command-coordinator
+    label: Enqueues authorised intent
+  - id: rechecks-grant-and-target-before-commit
+    source: command-coordinator
+    target: session-gate
+    label: Rechecks grant and target before commit
+  - id: evaluates-change-at-expected-revision
+    source: command-coordinator
+    target: model-kernel
+    label: Evaluates change at expected revision
+  - id: persists-resulting-revision
+    source: command-coordinator
+    target: file-repository
+    label: Persists resulting revision
+  - id: publishes-accepted-or-unsaved-state
+    source: command-coordinator
+    target: view-publisher
+    label: Publishes accepted or unsaved state
+  - id: delivers-change-via-ipc
+    source: view-publisher
+    target: desktop-editor
+    label: Delivers change via IPC
+    parent:
+      arrow: publishes-committed-changes-over-ipc
+  - id: sends-local-gesture-and-navigation-intents
+    source: desktop-editor
+    target: command-coordinator
+    label: Sends local gesture and navigation intents
+    parent:
+      arrow: sends-typed-editing-intents-over-ipc
+  - id: builds-the-rendered-scene
+    source: editor-interaction-controller
+    target: scene-builder
+    label: Builds the rendered scene
+  - id: supplies-positioned-drawing-data
+    source: scene-builder
+    target: canvas-and-drawing-renderer
+    label: Supplies positioned drawing data
+  - id: renders-and-edits-the-active-view
+    source: editor-interaction-controller
+    target: canvas-and-drawing-renderer
+    label: Renders and edits the active view
+  - id: captures-rendered-view
+    source: view-exporter
+    target: scene-builder
+    label: Captures rendered view
+  - id: forwards-mcp-stream
+    source: stdio-mcp-adapter
+    target: private-endpoint-broker
+    label: Forwards MCP stream
+  - id: relays-authenticated-requests
+    source: private-endpoint-broker
+    target: mcp-tool-dispatcher
+    label: Relays authenticated requests
+  - id: checks-access-and-dispatches-tools
+    source: mcp-tool-dispatcher
+    target: agent-access-controller
+    label: Checks access and dispatches tools
+  - id: submits-edits-and-observes-model-state
+    source: hosted-editor-ui
+    target: hosted-model-authority
+    label: Submits edits and observes model state
+  - id: checkpoints-recoverable-work
+    source: hosted-model-authority
+    target: browser-recovery-journal
+    label: Checkpoints recoverable work
+  - id: loads-and-saves-model-revisions
+    source: hosted-model-authority
+    target: hosted-model-client
+    label: Loads and saves model revisions
+  - id: checks-author-identity-and-request-proof
+    source: hosted-model-routes
+    target: account-and-session-service
+    label: Checks author identity and request proof
+  - id: reads-and-commits-model-changes
+    source: hosted-model-routes
+    target: model-transaction-service
+    label: Reads and commits model changes
+  - id: resolves-uncertain-writes-and-copies
+    source: recovery-and-import-service
+    target: model-transaction-service
+    label: Uses transactions for recovery and copies
+  - id: enqueues-an-authorised-edit
+    source: agentaccess
+    target: command-coordinator
+    label: Enqueues an authorised edit
+    parent:
+      arrow: enqueues-authorised-intent
+  - id: rechecks-grant-and-current-target-before-commit
+    source: command-coordinator
+    target: requirecurrent
+    label: Rechecks grant and current target before commit
+    parent:
+      arrow: rechecks-grant-and-target-before-commit
+  - id: evaluates-change-at-expected-revision-2
+    source: command-coordinator
+    target: modelkernel
+    label: Evaluates change at expected revision
+    parent:
+      arrow: evaluates-change-at-expected-revision
+  - id: provides-the-requested-model-change
+    source: editintent
+    target: modelkernel
+    label: Provides the requested model change
+  - id: supplies-the-versioned-model-state
+    source: modelrevision
+    target: modelkernel
+    label: Supplies the versioned model state
+  - id: produces-a-reversible-change-set
+    source: modelkernel
+    target: changeset
+    label: Produces a reversible change set
+  - id: persists-resulting-revision-2
+    source: command-coordinator
+    target: publish
+    label: Persists resulting revision
+    parent:
+      arrow: persists-resulting-revision
+  - id: reads-the-currently-bound-file-before-replacement
+    source: publish
+    target: readbound
+    label: Reads the currently bound file before replacement
+  - id: reconciles-an-uncertain-save
+    source: publish
+    target: reconcile
+    label: Reconciles an uncertain save
+  - id: renders-and-edits-the-active-view-2
+    source: editor-interaction-controller
+    target: drawingrenderer
+    label: Renders and edits the active view
+    parent:
+      arrow: renders-and-edits-the-active-view
+  - id: supplies-positioned-drawing-data-2
+    source: scene-builder
+    target: drawingrenderer
+    label: Supplies positioned drawing data
+    parent:
+      arrow: supplies-positioned-drawing-data
+  - id: draws-c4-notation-symbols
+    source: drawingrenderer
+    target: entitysilhouette
+    label: Draws C4 notation symbols
+  - id: presents-scoped-drawings-and-model-elements
+    source: contexteditor
+    target: navigatorpanel
+    label: Presents scoped drawings and model elements
+  - id: builds-the-rendered-scene-2
+    source: contexteditor
+    target: scene-builder
+    label: Builds the rendered scene
+    parent:
+      arrow: builds-the-rendered-scene
+  - id: renders-and-edits-the-active-view-3
+    source: contexteditor
+    target: canvas-and-drawing-renderer
+    label: Renders and edits the active view
+    parent:
+      arrow: renders-and-edits-the-active-view
+  - id: builds-the-rendered-scene-3
+    source: editor-interaction-controller
+    target: buildscene
+    label: Builds the rendered scene
+    parent:
+      arrow: builds-the-rendered-scene
+  - id: captures-rendered-view-2
+    source: view-exporter
+    target: buildscene
+    label: Captures rendered view
+    parent:
+      arrow: captures-rendered-view
+  - id: supplies-positioned-drawing-data-3
+    source: buildscene
+    target: canvas-and-drawing-renderer
+    label: Supplies positioned drawing data
+    parent:
+      arrow: supplies-positioned-drawing-data
+  - id: resolves-connector-geometry
+    source: buildscene
+    target: resolvearrowpath
+    label: Resolves connector geometry
+  - id: enqueues-authorised-intent-2
+    source: session-gate
+    target: desktopsession
+    label: Enqueues authorised intent
+    parent:
+      arrow: enqueues-authorised-intent
+  - id: rechecks-grant-and-target-before-commit-2
+    source: desktopsession
+    target: session-gate
+    label: Rechecks grant and target before commit
+    parent:
+      arrow: rechecks-grant-and-target-before-commit
+  - id: evaluates-change-at-expected-revision-3
+    source: desktopsession
+    target: model-kernel
+    label: Evaluates change at expected revision
+    parent:
+      arrow: evaluates-change-at-expected-revision
+  - id: persists-resulting-revision-3
+    source: desktopsession
+    target: file-repository
+    label: Persists resulting revision
+    parent:
+      arrow: persists-resulting-revision
+  - id: publishes-accepted-or-unsaved-state-2
+    source: desktopsession
+    target: view-publisher
+    label: Publishes accepted or unsaved state
+    parent:
+      arrow: publishes-accepted-or-unsaved-state
+  - id: records-reversible-edits
+    source: desktopsession
+    target: edithistory
+    label: Records reversible edits
+  - id: publishes-accepted-or-unsaved-state-3
+    source: command-coordinator
+    target: desktopport
+    label: Publishes accepted or unsaved state
+    parent:
+      arrow: publishes-accepted-or-unsaved-state
+  - id: reads-and-publishes-the-current-view
+    source: desktopport
+    target: view
+    label: Reads and publishes the current view
+  - id: captures-a-rendered-scene
+    source: screenshotforframe
+    target: scene-builder
+    label: Captures a rendered scene
+    parent:
+      arrow: captures-rendered-view
+  - id: forwards-mcp-stream-2
+    source: runagentbridge
+    target: private-endpoint-broker
+    label: Forwards MCP stream
+    parent:
+      arrow: forwards-mcp-stream
+  - id: forwards-newline-delimited-mcp-messages
+    source: runagentbridge
+    target: jsonlines
+    label: Forwards newline-delimited MCP messages
+  - id: forwards-mcp-stream-3
+    source: stdio-mcp-adapter
+    target: readendpoint
+    label: Forwards MCP stream
+    parent:
+      arrow: forwards-mcp-stream
+  - id: relays-authenticated-requests-2
+    source: serveagent
+    target: mcp-tool-dispatcher
+    label: Relays authenticated requests
+    parent:
+      arrow: relays-authenticated-requests
+  - id: checks-the-published-endpoint-on-shutdown
+    source: serveagent
+    target: readendpoint
+    label: Checks the published endpoint on shutdown
+  - id: relays-authenticated-requests-3
+    source: private-endpoint-broker
+    target: respond
+    label: Relays authenticated requests
+    parent:
+      arrow: relays-authenticated-requests
+  - id: checks-access-and-dispatches-tools-2
+    source: respond
+    target: agent-access-controller
+    label: Checks access and dispatches tools
+    parent:
+      arrow: checks-access-and-dispatches-tools
+  - id: describes-the-selected-diagram
+    source: respond
+    target: describediagram
+    label: Describes the selected diagram
+  - id: checks-access-before-dispatch
+    source: mcp-tool-dispatcher
+    target: agentaccess-2
+    label: Checks access before dispatch
+    parent:
+      arrow: checks-access-and-dispatches-tools
+  - id: registers-an-authorized-peer
+    source: agentaccess-2
+    target: accept
+    label: Registers an authorized peer
+  - id: presents-the-shared-c4-editor-surface
+    source: hostededitor
+    target: contexteditor-2
+    label: Presents the shared C4 editor surface
+  - id: submits-edits-and-observes-model-state-2
+    source: hostededitor
+    target: hosted-model-authority
+    label: Submits edits and observes model state
+    parent:
+      arrow: submits-edits-and-observes-model-state
+  - id: submits-edits-and-observes-model-state-3
+    source: hosted-editor-ui
+    target: hostedauthority
+    label: Submits edits and observes model state
+    parent:
+      arrow: submits-edits-and-observes-model-state
+  - id: checkpoints-recoverable-work-2
+    source: hostedauthority
+    target: browser-recovery-journal
+    label: Checkpoints recoverable work
+    parent:
+      arrow: checkpoints-recoverable-work
+  - id: loads-and-saves-model-revisions-2
+    source: hostedauthority
+    target: hosted-model-client
+    label: Loads and saves model revisions
+    parent:
+      arrow: loads-and-saves-model-revisions
+  - id: persists-an-edit-action
+    source: hostedauthority
+    target: write
+    label: Persists an edit action
+  - id: checkpoints-recoverable-work-3
+    source: hosted-model-authority
+    target: checkpoint
+    label: Checkpoints recoverable work
+    parent:
+      arrow: checkpoints-recoverable-work
+  - id: settles-save-receipts-in-the-journal
+    source: hosted-model-authority
+    target: settlesaveflight
+    label: Settles save receipts in the journal
+    parent:
+      arrow: checkpoints-recoverable-work
+  - id: prepares-model-write-envelopes
+    source: hosted-model-authority
+    target: hostedenvelope
+    label: Prepares model write envelopes
+    parent:
+      arrow: loads-and-saves-model-revisions
+  - id: sends-authenticated-model-requests
+    source: hosted-model-authority
+    target: hostedpost
+    label: Sends authenticated model requests
+    parent:
+      arrow: loads-and-saves-model-revisions
+  - id: packages-the-request-before-sending
+    source: hostedenvelope
+    target: hostedpost
+    label: Packages the request before sending
+  - id: checks-author-identity-and-request-proof-2
+    source: post
+    target: account-and-session-service
+    label: Checks author identity and request proof
+    parent:
+      arrow: checks-author-identity-and-request-proof
+  - id: reads-the-authorized-model
+    source: get
+    target: model-transaction-service
+    label: Reads the authorized model
+    parent:
+      arrow: reads-and-commits-model-changes
+  - id: creates-or-saves-model-revisions
+    source: post
+    target: model-transaction-service
+    label: Creates or saves model revisions
+    parent:
+      arrow: reads-and-commits-model-changes
+  - id: checks-the-request-session
+    source: hosted-model-routes
+    target: findsession
+    label: Checks the request session
+    parent:
+      arrow: checks-author-identity-and-request-proof
+  - id: reuses-an-active-session-before-sign-in
+    source: startaccount
+    target: findsession
+    label: Reuses an active session before sign-in
+  - id: creates-an-owner-scoped-model
+    source: hosted-model-routes
+    target: createhostedmodel
+    label: Creates an owner-scoped model
+    parent:
+      arrow: reads-and-commits-model-changes
+  - id: commits-an-owner-scoped-revision
+    source: hosted-model-routes
+    target: savehostedmodel
+    label: Commits an owner-scoped revision
+    parent:
+      arrow: reads-and-commits-model-changes
+  - id: runs-creation-in-a-database-transaction
+    source: createhostedmodel
+    target: hostedtransaction
+    label: Runs creation in a database transaction
+  - id: runs-revision-writes-in-a-database-transaction
+    source: savehostedmodel
+    target: hostedtransaction
+    label: Runs revision writes in a database transaction
+  - id: uses-a-database-transaction-for-recovery-writes
+    source: recoverhostedsave
+    target: model-transaction-service
+    label: Uses a database transaction for recovery writes
+    parent:
+      arrow: resolves-uncertain-writes-and-copies
+  - id: uses-a-database-transaction-for-recovered-copies
+    source: copyhostedrecovery
+    target: model-transaction-service
+    label: Uses a database transaction for recovered copies
+    parent:
+      arrow: resolves-uncertain-writes-and-copies
+  - id: calls-the-approved-session-over-local-ipc-2
+    source: agent-access-controller
+    target: desktop-host
+    label: Calls the approved session over local IPC
+    parent:
+      arrow: calls-the-approved-session-over-local-ipc
+  - id: loads-and-saves-model-revisions-via-https
+    source: hosted-model-client
+    target: hosted-application
+    label: Loads and saves model revisions via HTTPS
+    parent:
+      arrow: loads-and-saves-via-https
+  - id: records-recoverable-edits-transactionally-2
+    source: browser-recovery-journal
+    target: browser-work-store
+    label: Records recoverable edits transactionally
+    parent:
+      arrow: records-recoverable-edits-transactionally
+  - id: sends-hosted-model-requests-over-https
+    source: web-editor
+    target: hosted-model-routes
+    label: Sends hosted model requests over HTTPS
+    parent:
+      arrow: loads-and-saves-via-https
+  - id: persists-owner-scoped-models-and-receipts
+    source: model-transaction-service
+    target: private-model-store
+    label: Persists owner-scoped models and receipts
+    parent:
+      arrow: commits-owner-scoped-snapshots-via-sql
+  - id: runs-recovery-writes-and-copies-transactionally
+    source: recovery-and-import-service
+    target: hostedtransaction
+    label: Runs recovery writes and copies transactionally
+    parent:
+      arrow: resolves-uncertain-writes-and-copies
+  - id: validates-portable-models-before-recovered-copy-submission
+    source: decodemodel
+    target: copyhostedrecovery
+    label: Validates portable models before recovered-copy submission
+  - id: publishes-prepared-diagram-exports-over-ipc
+    source: desktop-editor
+    target: desktop-host
+    label: Publishes prepared diagram exports over IPC
+  - id: sends-prepared-diagram-exports-to-desktop-host
+    source: view-exporter
+    target: desktop-host
+    label: Sends prepared diagram exports to desktop host
+    parent:
+      arrow: publishes-prepared-diagram-exports-over-ipc
+  - id: exports-the-rendered-diagram-view
+    source: publishdiagram
+    target: scene-builder
+    label: Exports the rendered diagram view
+diagrams:
+  - id: context
+    kind: context
+    title: System context
+    scopeText: Archie’s users, the focal architecture editor, and directly interacting external systems. Desktop authoring and hosted account identity are shown as separate interactions.
+    keyVisible: true
+    titleBlockVisible: true
+    placements:
+      - x: 128
+        "y": -262
+        element: architect-engineer
+      - x: 129
+        "y": 87
+        element: archie
+      - x: -379
+        "y": 189
+        element: external-local-agent
+      - x: 578
+        "y": 273
+        element: identity-provider
+    relationships:
+      - draws-reviews-and-transfers-models
+      - authors-in-the-chosen-desktop-model-through-local-mcp
+      - requests-account-registration-and-recovery
+    arrowLayouts:
+      - arrow: draws-reviews-and-transfers-models
+        route: straight
+      - arrow: authors-in-the-chosen-desktop-model-through-local-mcp
+        route: straight
+      - arrow: requests-account-registration-and-recovery
+        route: straight
+  - id: containers-archie
+    kind: container
+    title: Archie containers
+    scopeText: Runtime applications and data stores in Archie’s desktop and hosted editions, with their protocols and direct interactions.
+    keyVisible: true
+    titleBlockPosition:
+      x: -185
+      "y": 772
+    scope:
+      element: archie
+    placements:
+      - x: 282
+        "y": -149
+        element: desktop-editor
+      - x: 120
+        "y": 500
+        element: local-mcp-bridge
+      - x: 542
+        "y": 272
+        element: desktop-host
+      - x: 818
+        "y": -25
+        element: project-file
+      - x: 1270
+        "y": -229
+        element: web-editor
+      - x: 1706
+        "y": -217
+        element: browser-work-store
+      - x: 1320
+        "y": 500
+        element: hosted-application
+      - x: 1720
+        "y": 500
+        element: private-model-store
+    relationships:
+      - edits-diagrams-offline
+      - sends-mcp-requests-over-stdio
+      - calls-the-approved-session-over-local-ipc
+      - sends-typed-editing-intents-over-ipc
+      - publishes-committed-changes-over-ipc
+      - opens-and-replaces-selected-file
+      - edits-hosted-models-in-browser
+      - records-recoverable-edits-transactionally
+      - loads-and-saves-via-https
+      - checks-identity-via-oidc
+      - commits-owner-scoped-snapshots-via-sql
+      - publishes-prepared-diagram-exports-over-ipc
+    arrowLayouts:
+      - arrow: edits-diagrams-offline
+        route: straight
+      - arrow: sends-mcp-requests-over-stdio
+        route: straight
+        label:
+          x: 300
+          "y": 590
+      - arrow: calls-the-approved-session-over-local-ipc
+        route: straight
+        label:
+          x: 331
+          "y": 381
+      - arrow: sends-typed-editing-intents-over-ipc
+        route: straight
+        label:
+          x: 396
+          "y": 9
+      - arrow: publishes-committed-changes-over-ipc
+        route: angled
+        elbowBase: straight
+        label:
+          x: 579
+          "y": -72.928
+        bends:
+          first:
+            x: 551
+            "y": 83
+            free: true
+          second:
+            x: 551
+            "y": -121
+            free: true
+        anchors:
+          start:
+            side: top
+            offset: 0.542
+          end:
+            side: right
+            offset: 0.26
+      - arrow: opens-and-replaces-selected-file
+        route: straight
+        label:
+          x: 682.090909090909
+          "y": 116.25
+      - arrow: edits-hosted-models-in-browser
+        route: straight
+        label:
+          x: 1128.0584190085892
+          "y": -462.509
+        bends:
+          first:
+            x: 300
+            "y": 310
+            free: true
+          second:
+            x: 1150
+            "y": 450
+            free: true
+        anchors:
+          start:
+            side: right
+            offset: 0.387
+      - arrow: records-recoverable-edits-transactionally
+        route: straight
+        label:
+          x: 1488
+          "y": -278
+      - arrow: loads-and-saves-via-https
+        route: straight
+        label:
+          x: 1294.7085048010972
+          "y": 135.5
+      - arrow: checks-identity-via-oidc
+        route: straight
+        label:
+          x: 1259.1342329545455
+          "y": 703.0625
+      - arrow: commits-owner-scoped-snapshots-via-sql
+        route: straight
+        label:
+          x: 1520
+          "y": 455
+      - arrow: publishes-prepared-diagram-exports-over-ipc
+        route: angled
+        elbowBase: straight
+        bends:
+          first:
+            x: 205
+            "y": 54
+            free: true
+          second:
+            x: 206
+            "y": 255
+            free: true
+        anchors:
+          start:
+            side: bottom
+            offset: 0.139
+          end:
+            side: left
+            offset: 0.394
+  - id: containers-external-local-agent
+    kind: container
+    title: External Local Agent containers
+    keyVisible: true
+    scope:
+      element: external-local-agent
+    placements: []
+    relationships: []
+  - id: containers-identity-provider
+    kind: container
+    title: Identity Provider containers
+    scopeText: External system outside this repository and Archie’s component boundary. The model records only the verified OIDC account registration and recovery interaction.
+    keyVisible: true
+    scope:
+      element: identity-provider
+    placements: []
+    relationships: []
+  - id: components-desktop-editor
+    kind: component
+    title: Desktop Editor components
+    scopeText: The editor UI divides interaction control, scene projection, SVG rendering and view export. Projected from packages/editor and the desktop renderer.
+    keyVisible: true
+    scope:
+      element: desktop-editor
+    placements:
+      - x: 120
+        "y": 432
+        element: canvas-and-drawing-renderer
+      - x: 338
+        "y": 66
+        element: editor-interaction-controller
+      - x: -35
+        "y": 91
+        element: scene-builder
+      - x: 486
+        "y": 129
+        element: view-exporter
+    relationships:
+      - builds-the-rendered-scene
+      - supplies-positioned-drawing-data
+      - renders-and-edits-the-active-view
+      - captures-rendered-view
+      - sends-prepared-diagram-exports-to-desktop-host
+    arrowLayouts:
+      - arrow: builds-the-rendered-scene
+        route: straight
+      - arrow: supplies-positioned-drawing-data
+        route: straight
+      - arrow: renders-and-edits-the-active-view
+        route: straight
+      - arrow: captures-rendered-view
+        route: straight
+      - arrow: sends-prepared-diagram-exports-to-desktop-host
+        route: straight
+  - id: components-local-mcp-bridge
+    kind: component
+    title: Local MCP Bridge components
+    scopeText: The local agent path from host-owned stdio through the authenticated private endpoint to the scoped tool dispatcher and access controller. Projected from apps/desktop/src/agent.
+    keyVisible: true
+    scope:
+      element: local-mcp-bridge
+    placements:
+      - x: -76
+        "y": 123
+        element: stdio-mcp-adapter
+      - x: -45
+        "y": 451
+        element: private-endpoint-broker
+      - x: 553
+        "y": 508
+        element: mcp-tool-dispatcher
+      - x: 425
+        "y": 135
+        element: agent-access-controller
+    relationships:
+      - forwards-mcp-stream
+      - relays-authenticated-requests
+      - checks-access-and-dispatches-tools
+      - calls-the-approved-session-over-local-ipc-2
+    arrowLayouts:
+      - arrow: forwards-mcp-stream
+        route: straight
+      - arrow: relays-authenticated-requests
+        route: straight
+      - arrow: checks-access-and-dispatches-tools
+        route: straight
+      - arrow: calls-the-approved-session-over-local-ipc-2
+        route: straight
+  - id: components-desktop-host
+    kind: component
+    title: Desktop Host components
+    scopeText: Desktop session authority, command coordination, model mutation, file persistence and rendered state publication. Projected from apps/desktop/src and packages/model.
+    keyVisible: true
+    scope:
+      element: desktop-host
+    placements:
+      - x: 120
+        "y": 130
+        element: session-gate
+      - x: 767
+        "y": 272
+        element: command-coordinator
+      - x: 1007
+        "y": 360
+        element: model-kernel
+      - x: 1028
+        "y": -55
+        element: file-repository
+      - x: 1265
+        "y": 138
+        element: view-publisher
+    relationships:
+      - submits-session-bound-calls
+      - enqueues-authorised-intent
+      - rechecks-grant-and-target-before-commit
+      - evaluates-change-at-expected-revision
+      - persists-resulting-revision
+      - publishes-accepted-or-unsaved-state
+      - delivers-change-via-ipc
+      - sends-local-gesture-and-navigation-intents
+    arrowLayouts:
+      - arrow: submits-session-bound-calls
+        route: straight
+      - arrow: enqueues-authorised-intent
+        route: straight
+      - arrow: rechecks-grant-and-target-before-commit
+        route: straight
+      - arrow: evaluates-change-at-expected-revision
+        route: straight
+      - arrow: persists-resulting-revision
+        route: straight
+      - arrow: publishes-accepted-or-unsaved-state
+        route: straight
+      - arrow: delivers-change-via-ipc
+        route: straight
+      - arrow: sends-local-gesture-and-navigation-intents
+        route: straight
+  - id: components-project-file
+    kind: component
+    title: Project File components
+    scopeText: "No independent runtime components: this is the portable YAML model and layout file on the local filesystem, read and atomically replaced by the Desktop Host."
+    keyVisible: true
+    scope:
+      element: project-file
+    placements: []
+    relationships: []
+  - id: components-web-editor
+    kind: component
+    title: Web Editor components
+    scopeText: Hosted browser editing, authority, recovery journal and HTTP model client. Projected from apps/web/src/hosted and apps/web/app/models.
+    keyVisible: true
+    scope:
+      element: web-editor
+    placements:
+      - x: 120
+        "y": 120
+        element: hosted-editor-ui
+      - x: 1355
+        "y": 646
+        element: hosted-model-authority
+      - x: 385
+        "y": -144
+        element: browser-recovery-journal
+      - x: 552
+        "y": 532
+        element: hosted-model-client
+    relationships:
+      - submits-edits-and-observes-model-state
+      - checkpoints-recoverable-work
+      - loads-and-saves-model-revisions
+      - loads-and-saves-model-revisions-via-https
+      - records-recoverable-edits-transactionally-2
+    arrowLayouts:
+      - arrow: submits-edits-and-observes-model-state
+        route: straight
+      - arrow: checkpoints-recoverable-work
+        route: straight
+      - arrow: loads-and-saves-model-revisions
+        route: straight
+      - arrow: loads-and-saves-model-revisions-via-https
+        route: straight
+      - arrow: records-recoverable-edits-transactionally-2
+        route: straight
+  - id: components-browser-work-store
+    kind: component
+    title: Browser Work Store components
+    scopeText: "No independently executing components: IndexedDB is the Web Editor’s browser-managed persistence boundary for recoverable work and cached shell state."
+    keyVisible: true
+    scope:
+      element: browser-work-store
+    placements: []
+    relationships: []
+  - id: components-hosted-application
+    kind: component
+    title: Hosted Application components
+    scopeText: Hosted routes, account/session checks, transactional model operations and recovery/import behavior. Projected from apps/web/src/hosted and apps/web/app/api.
+    keyVisible: true
+    scope:
+      element: hosted-application
+    placements:
+      - x: 527
+        "y": 206
+        element: hosted-model-routes
+      - x: 759
+        "y": 548
+        element: account-and-session-service
+      - x: 978
+        "y": 199
+        element: model-transaction-service
+      - x: 1500
+        "y": 120
+        element: recovery-and-import-service
+    relationships:
+      - checks-author-identity-and-request-proof
+      - reads-and-commits-model-changes
+      - resolves-uncertain-writes-and-copies
+      - sends-hosted-model-requests-over-https
+      - persists-owner-scoped-models-and-receipts
+    arrowLayouts:
+      - arrow: checks-author-identity-and-request-proof
+        route: straight
+      - arrow: reads-and-commits-model-changes
+        route: straight
+      - arrow: resolves-uncertain-writes-and-copies
+        route: straight
+      - arrow: sends-hosted-model-requests-over-https
+        route: straight
+      - arrow: persists-owner-scoped-models-and-receipts
+        route: straight
+  - id: components-private-model-store
+    kind: component
+    title: Private Model Store components
+    scopeText: "No independently executing components: PostgreSQL is the hosted persistence boundary for owner-scoped models, sessions and write receipts."
+    keyVisible: true
+    scope:
+      element: private-model-store
+    placements: []
+    relationships: []
+  - id: code-session-gate
+    kind: code
+    title: Session Gate code
+    scopeText: Key implementation constructs for this component, projected from the current Archie TypeScript code.
+    keyVisible: true
+    scope:
+      element: session-gate
+    placements:
+      - x: 120
+        "y": 140
+        element: agentaccess
+      - x: 540
+        "y": 140
+        element: requirecurrent
+    relationships:
+      - enqueues-an-authorised-edit
+      - rechecks-grant-and-current-target-before-commit
+    arrowLayouts:
+      - arrow: enqueues-an-authorised-edit
+        route: straight
+      - arrow: rechecks-grant-and-current-target-before-commit
+        route: straight
+  - id: code-command-coordinator
+    kind: code
+    title: Command Coordinator code
+    scopeText: Key implementation constructs for this component, projected from the current Archie TypeScript code.
+    keyVisible: true
+    scope:
+      element: command-coordinator
+    placements:
+      - x: 120
+        "y": 140
+        element: desktopsession
+      - x: 540
+        "y": 360
+        element: edithistory
+    relationships:
+      - enqueues-authorised-intent-2
+      - rechecks-grant-and-target-before-commit-2
+      - evaluates-change-at-expected-revision-3
+      - persists-resulting-revision-3
+      - publishes-accepted-or-unsaved-state-2
+      - records-reversible-edits
+    arrowLayouts:
+      - arrow: enqueues-authorised-intent-2
+        route: straight
+      - arrow: rechecks-grant-and-target-before-commit-2
+        route: straight
+      - arrow: evaluates-change-at-expected-revision-3
+        route: straight
+      - arrow: persists-resulting-revision-3
+        route: straight
+      - arrow: publishes-accepted-or-unsaved-state-2
+        route: straight
+      - arrow: records-reversible-edits
+        route: straight
+  - id: code-model-kernel
+    kind: code
+    title: Model Kernel code
+    scopeText: Key implementation constructs for this component, projected from the current Archie TypeScript code.
+    keyVisible: true
+    scope:
+      element: model-kernel
+    placements:
+      - x: 140
+        "y": 160
+        element: modelrevision
+      - x: 520
+        "y": 160
+        element: editintent
+      - x: 900
+        "y": 160
+        element: modelkernel
+      - x: 1280
+        "y": 160
+        element: changeset
+    relationships:
+      - evaluates-change-at-expected-revision-2
+      - provides-the-requested-model-change
+      - supplies-the-versioned-model-state
+      - produces-a-reversible-change-set
+    arrowLayouts:
+      - arrow: evaluates-change-at-expected-revision-2
+        route: straight
+      - arrow: provides-the-requested-model-change
+        route: straight
+      - arrow: supplies-the-versioned-model-state
+        route: straight
+      - arrow: produces-a-reversible-change-set
+        route: straight
+  - id: code-file-repository
+    kind: code
+    title: File Repository code
+    scopeText: Key implementation constructs for this component, projected from the current Archie TypeScript code.
+    keyVisible: true
+    scope:
+      element: file-repository
+    placements:
+      - x: 144
+        "y": -147
+        element: readbound
+      - x: 677
+        "y": -125
+        element: publish
+      - x: 1070
+        "y": -121
+        element: reconcile
+    relationships:
+      - persists-resulting-revision-2
+      - reads-the-currently-bound-file-before-replacement
+      - reconciles-an-uncertain-save
+    arrowLayouts:
+      - arrow: persists-resulting-revision-2
+        route: straight
+      - arrow: reads-the-currently-bound-file-before-replacement
+        route: straight
+      - arrow: reconciles-an-uncertain-save
+        route: straight
+  - id: code-view-publisher
+    kind: code
+    title: View Publisher code
+    scopeText: Key implementation constructs for this component, projected from the current Archie TypeScript code.
+    keyVisible: true
+    scope:
+      element: view-publisher
+    placements:
+      - x: 120
+        "y": 140
+        element: desktopport
+      - x: 540
+        "y": 140
+        element: view
+    relationships:
+      - publishes-accepted-or-unsaved-state-3
+      - reads-and-publishes-the-current-view
+    arrowLayouts:
+      - arrow: publishes-accepted-or-unsaved-state-3
+        route: straight
+      - arrow: reads-and-publishes-the-current-view
+        route: straight
+  - id: code-canvas-and-drawing-renderer
+    kind: code
+    title: Canvas and Drawing Renderer code
+    scopeText: Key implementation constructs for this component, projected from the current Archie TypeScript code.
+    keyVisible: true
+    scope:
+      element: canvas-and-drawing-renderer
+    placements:
+      - x: 6
+        "y": 556
+        element: drawingrenderer
+      - x: 388
+        "y": 556
+        element: entitysilhouette
+    relationships:
+      - renders-and-edits-the-active-view-2
+      - supplies-positioned-drawing-data-2
+      - draws-c4-notation-symbols
+    arrowLayouts:
+      - arrow: renders-and-edits-the-active-view-2
+        route: straight
+      - arrow: supplies-positioned-drawing-data-2
+        route: straight
+      - arrow: draws-c4-notation-symbols
+        route: straight
+        anchors:
+          start:
+            side: right
+            offset: 0.55
+          end:
+            side: left
+            offset: 0.55
+  - id: code-editor-interaction-controller
+    kind: code
+    title: Editor Interaction Controller code
+    scopeText: Key implementation constructs for this component, projected from the current Archie TypeScript code.
+    keyVisible: true
+    scope:
+      element: editor-interaction-controller
+    placements:
+      - x: 120
+        "y": 140
+        element: contexteditor
+      - x: 540
+        "y": 140
+        element: navigatorpanel
+    relationships:
+      - presents-scoped-drawings-and-model-elements
+      - builds-the-rendered-scene-2
+      - renders-and-edits-the-active-view-3
+    arrowLayouts:
+      - arrow: presents-scoped-drawings-and-model-elements
+        route: straight
+      - arrow: builds-the-rendered-scene-2
+        route: straight
+      - arrow: renders-and-edits-the-active-view-3
+        route: straight
+  - id: code-scene-builder
+    kind: code
+    title: Scene Builder code
+    scopeText: Key implementation constructs for this component, projected from the current Archie TypeScript code.
+    keyVisible: true
+    scope:
+      element: scene-builder
+    placements:
+      - x: 120
+        "y": 140
+        element: buildscene
+      - x: 22
+        "y": -163
+        element: resolvearrowpath
+    relationships:
+      - builds-the-rendered-scene-3
+      - captures-rendered-view-2
+      - supplies-positioned-drawing-data-3
+      - resolves-connector-geometry
+    arrowLayouts:
+      - arrow: builds-the-rendered-scene-3
+        route: straight
+      - arrow: captures-rendered-view-2
+        route: straight
+      - arrow: supplies-positioned-drawing-data-3
+        route: straight
+      - arrow: resolves-connector-geometry
+        route: straight
+  - id: code-view-exporter
+    kind: code
+    title: View Exporter code
+    scopeText: Key implementation constructs for this component, projected from the current Archie TypeScript code.
+    keyVisible: true
+    scope:
+      element: view-exporter
+    placements:
+      - x: 448
+        "y": 334
+        element: screenshotforframe
+      - x: 466
+        "y": 41
+        element: publishdiagram
+    relationships:
+      - captures-a-rendered-scene
+      - exports-the-rendered-diagram-view
+    arrowLayouts:
+      - arrow: captures-a-rendered-scene
+        route: straight
+      - arrow: exports-the-rendered-diagram-view
+        route: straight
+  - id: code-stdio-mcp-adapter
+    kind: code
+    title: Stdio MCP Adapter code
+    scopeText: Key implementation constructs for this component, projected from the current Archie TypeScript code.
+    keyVisible: true
+    scope:
+      element: stdio-mcp-adapter
+    placements:
+      - x: 120
+        "y": 140
+        element: runagentbridge
+      - x: 277
+        "y": -79
+        element: jsonlines
+    relationships:
+      - forwards-mcp-stream-2
+      - forwards-newline-delimited-mcp-messages
+    arrowLayouts:
+      - arrow: forwards-mcp-stream-2
+        route: straight
+      - arrow: forwards-newline-delimited-mcp-messages
+        route: straight
+  - id: code-private-endpoint-broker
+    kind: code
+    title: Private Endpoint Broker code
+    scopeText: Key implementation constructs for this component, projected from the current Archie TypeScript code.
+    keyVisible: true
+    scope:
+      element: private-endpoint-broker
+    placements:
+      - x: 278
+        "y": 250
+        element: serveagent
+      - x: -163
+        "y": 253
+        element: readendpoint
+    relationships:
+      - forwards-mcp-stream-3
+      - relays-authenticated-requests-2
+      - checks-the-published-endpoint-on-shutdown
+    arrowLayouts:
+      - arrow: forwards-mcp-stream-3
+        route: straight
+      - arrow: relays-authenticated-requests-2
+        route: straight
+      - arrow: checks-the-published-endpoint-on-shutdown
+        route: straight
+  - id: code-mcp-tool-dispatcher
+    kind: code
+    title: MCP Tool Dispatcher code
+    scopeText: Key implementation constructs for this component, projected from the current Archie TypeScript code.
+    keyVisible: true
+    scope:
+      element: mcp-tool-dispatcher
+    placements:
+      - x: 327
+        "y": 599
+        element: respond
+      - x: 748
+        "y": 595
+        element: describediagram
+    relationships:
+      - relays-authenticated-requests-3
+      - checks-access-and-dispatches-tools-2
+      - describes-the-selected-diagram
+    arrowLayouts:
+      - arrow: relays-authenticated-requests-3
+        route: straight
+      - arrow: checks-access-and-dispatches-tools-2
+        route: straight
+      - arrow: describes-the-selected-diagram
+        route: straight
+  - id: code-agent-access-controller
+    kind: code
+    title: Agent Access Controller code
+    scopeText: Key implementation constructs for this component, projected from the current Archie TypeScript code.
+    keyVisible: true
+    scope:
+      element: agent-access-controller
+    placements:
+      - x: 120
+        "y": 140
+        element: agentaccess-2
+      - x: 540
+        "y": 140
+        element: accept
+    relationships:
+      - checks-access-before-dispatch
+      - registers-an-authorized-peer
+    arrowLayouts:
+      - arrow: checks-access-before-dispatch
+        route: straight
+      - arrow: registers-an-authorized-peer
+        route: straight
+  - id: code-hosted-editor-ui
+    kind: code
+    title: Hosted Editor UI code
+    scopeText: Key implementation constructs for this component, projected from the current Archie TypeScript code.
+    keyVisible: true
+    scope:
+      element: hosted-editor-ui
+    placements:
+      - x: 120
+        "y": 140
+        element: hostededitor
+      - x: 437
+        "y": -41
+        element: contexteditor-2
+    relationships:
+      - presents-the-shared-c4-editor-surface
+      - submits-edits-and-observes-model-state-2
+    arrowLayouts:
+      - arrow: presents-the-shared-c4-editor-surface
+        route: straight
+      - arrow: submits-edits-and-observes-model-state-2
+        route: straight
+  - id: code-hosted-model-authority
+    kind: code
+    title: Hosted Model Authority code
+    scopeText: Key implementation constructs for this component, projected from the current Archie TypeScript code.
+    keyVisible: true
+    scope:
+      element: hosted-model-authority
+    placements:
+      - x: 120
+        "y": 140
+        element: hostedauthority
+      - x: 540
+        "y": 140
+        element: write
+    relationships:
+      - submits-edits-and-observes-model-state-3
+      - checkpoints-recoverable-work-2
+      - loads-and-saves-model-revisions-2
+      - persists-an-edit-action
+    arrowLayouts:
+      - arrow: submits-edits-and-observes-model-state-3
+        route: straight
+      - arrow: checkpoints-recoverable-work-2
+        route: straight
+      - arrow: loads-and-saves-model-revisions-2
+        route: straight
+      - arrow: persists-an-edit-action
+        route: straight
+  - id: code-browser-recovery-journal
+    kind: code
+    title: Browser Recovery Journal code
+    scopeText: Key implementation constructs for this component, projected from the current Archie TypeScript code.
+    keyVisible: true
+    scope:
+      element: browser-recovery-journal
+    placements:
+      - x: 545
+        "y": -148
+        element: checkpoint
+      - x: 1083
+        "y": -154
+        element: settlesaveflight
+    relationships:
+      - checkpoints-recoverable-work-3
+      - settles-save-receipts-in-the-journal
+    arrowLayouts:
+      - arrow: checkpoints-recoverable-work-3
+        route: straight
+      - arrow: settles-save-receipts-in-the-journal
+        route: straight
+  - id: code-hosted-model-client
+    kind: code
+    title: Hosted Model Client code
+    scopeText: Key implementation constructs for this component, projected from the current Archie TypeScript code.
+    keyVisible: true
+    scope:
+      element: hosted-model-client
+    placements:
+      - x: 120
+        "y": 140
+        element: hostedenvelope
+      - x: 680
+        "y": 174
+        element: hostedpost
+    relationships:
+      - prepares-model-write-envelopes
+      - sends-authenticated-model-requests
+      - packages-the-request-before-sending
+    arrowLayouts:
+      - arrow: prepares-model-write-envelopes
+        route: straight
+      - arrow: sends-authenticated-model-requests
+        route: straight
+      - arrow: packages-the-request-before-sending
+        route: straight
+  - id: code-hosted-model-routes
+    kind: code
+    title: Hosted Model Routes code
+    scopeText: Key implementation constructs for this component, projected from the current Archie TypeScript code.
+    keyVisible: true
+    scope:
+      element: hosted-model-routes
+    placements:
+      - x: -30
+        "y": 37
+        element: get
+      - x: 142
+        "y": 209
+        element: post
+    relationships:
+      - checks-author-identity-and-request-proof-2
+      - reads-the-authorized-model
+      - creates-or-saves-model-revisions
+    arrowLayouts:
+      - arrow: checks-author-identity-and-request-proof-2
+        route: straight
+        label:
+          x: 372
+          "y": 208
+      - arrow: reads-the-authorized-model
+        route: straight
+        label:
+          x: 256
+          "y": -154
+        bends:
+          first:
+            x: 300
+            "y": 23
+            free: true
+          second:
+            x: 300
+            "y": -158
+            free: true
+        anchors:
+          end:
+            side: left
+            offset: 0.35
+      - arrow: creates-or-saves-model-revisions
+        route: straight
+        label:
+          x: 434
+          "y": -37
+        bends:
+          first:
+            x: 350
+            "y": 209
+            free: true
+          second:
+            x: 350
+            "y": -96
+            free: true
+        anchors:
+          end:
+            side: left
+            offset: 0.65
+  - id: code-account-and-session-service
+    kind: code
+    title: Account and Session Service code
+    scopeText: Key implementation constructs for this component, projected from the current Archie TypeScript code.
+    keyVisible: true
+    scope:
+      element: account-and-session-service
+    placements:
+      - x: 120
+        "y": 140
+        element: startaccount
+      - x: 540
+        "y": 140
+        element: completeaccount
+      - x: 960
+        "y": 140
+        element: findsession
+    relationships:
+      - checks-the-request-session
+      - reuses-an-active-session-before-sign-in
+    arrowLayouts:
+      - arrow: checks-the-request-session
+        route: straight
+      - arrow: reuses-an-active-session-before-sign-in
+        route: straight
+  - id: code-model-transaction-service
+    kind: code
+    title: Model Transaction Service code
+    scopeText: Key implementation constructs for this component, projected from the current Archie TypeScript code.
+    keyVisible: true
+    scope:
+      element: model-transaction-service
+    placements:
+      - x: 873
+        "y": -243
+        element: hostedtransaction
+      - x: 202
+        "y": -233
+        element: createhostedmodel
+      - x: 687
+        "y": -33
+        element: savehostedmodel
+    relationships:
+      - creates-an-owner-scoped-model
+      - commits-an-owner-scoped-revision
+      - runs-creation-in-a-database-transaction
+      - runs-revision-writes-in-a-database-transaction
+      - runs-recovery-writes-and-copies-transactionally
+    arrowLayouts:
+      - arrow: creates-an-owner-scoped-model
+        route: straight
+      - arrow: commits-an-owner-scoped-revision
+        route: straight
+      - arrow: runs-creation-in-a-database-transaction
+        route: straight
+      - arrow: runs-revision-writes-in-a-database-transaction
+        route: straight
+      - arrow: runs-recovery-writes-and-copies-transactionally
+        route: straight
+  - id: code-recovery-and-import-service
+    kind: code
+    title: Recovery and Import Service code
+    scopeText: Key implementation constructs for this component, projected from the current Archie TypeScript code.
+    keyVisible: true
+    scope:
+      element: recovery-and-import-service
+    placements:
+      - x: 120
+        "y": 140
+        element: recoverhostedsave
+      - x: 540
+        "y": 140
+        element: copyhostedrecovery
+      - x: 960
+        "y": 140
+        element: decodemodel
+    relationships:
+      - uses-a-database-transaction-for-recovery-writes
+      - uses-a-database-transaction-for-recovered-copies
+      - validates-portable-models-before-recovered-copy-submission
+    arrowLayouts:
+      - arrow: uses-a-database-transaction-for-recovery-writes
+        route: straight
+      - arrow: uses-a-database-transaction-for-recovered-copies
+        route: straight
+      - arrow: validates-portable-models-before-recovered-copy-submission
+        route: straight

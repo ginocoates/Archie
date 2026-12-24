@@ -1,0 +1,18 @@
+packages:
+  - apps/*
+  - packages/*
+
+nodeLinker: hoisted
+enablePrePostScripts: true
+allowBuilds:
+  core-js: false
+  electron: true
+  electron-winstaller: true
+  esbuild: true
+  fs-xattr: true
+  macos-alias: true
+
+# Forge's transitive rebuild tool requests a Git URL. Use the published release
+# of the same version without allowing arbitrary Git dependencies.
+overrides:
+  "@electron/rebuild@3.7.2>@electron/node-gyp": 10.2.0-electron.1

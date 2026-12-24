@@ -1,0 +1,113 @@
+.hosted-account {
+  max-width: 38rem;
+  margin: 3rem auto;
+  padding: 1.5rem;
+  color: #f4efe2;
+  font:
+    1rem/1.5 system-ui,
+    sans-serif;
+}
+.hosted-account header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #5a5549;
+  padding-bottom: 1rem;
+}
+.hosted-account form {
+  display: inline-block;
+  margin: 0 0.75rem 1rem 0;
+}
+.hosted-account header form {
+  margin: 0;
+}
+.hosted-account button {
+  min-height: 2.5rem;
+  padding: 0.25rem 1rem;
+}
+.hosted-account [role="alert"] {
+  color: #ffb5a7;
+}
+.hosted-account li {
+  padding: 0.4rem 0;
+}
+.hosted-account .hosted-library-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.hosted-account dialog {
+  width: min(30rem, calc(100vw - 3rem));
+  max-height: 80vh;
+  padding: 1.25rem 1.5rem;
+  color: #f4efe2;
+  background: #242629;
+  border: 1px solid #766957;
+}
+.hosted-account dialog::backdrop {
+  background: #0009;
+}
+.hosted-account .hosted-delete-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+
+.hosted-account a {
+  color: #f3c878;
+}
+.hosted-account button:focus-visible,
+.hosted-account a:focus-visible,
+.hosted-account input:focus-visible {
+  outline: 2px solid #f3c878;
+  outline-offset: 2px;
+}
+.hosted-account .hosted-delete-actions button:last-child:not(:disabled) {
+  color: #fff5ee;
+  background: #882e23;
+  border-color: #bb6052;
+}
+
+.hosted-recovery-panel {
+  position: fixed;
+  z-index: 30;
+  bottom: 2.5rem;
+  left: 1rem;
+  width: max-content;
+  max-width: min(34rem, calc(100vw - 2rem));
+  box-sizing: border-box;
+  padding: 0.8rem 1rem;
+  color: #f4efe2;
+  background: #242629;
+  border: 1px solid #766957;
+  border-radius: 0.5rem;
+  box-shadow: 0 0.25rem 1.3rem #0005;
+}
+.hosted-recovery-panel p {
+  margin: 0.35rem 0 0.6rem;
+}
+.hosted-recovery-panel dialog {
+  width: min(30rem, calc(100vw - 2rem));
+  color: #f4efe2;
+  background: #242629;
+  border: 1px solid #766957;
+}
+.hosted-recovery-panel dialog::backdrop {
+  background: #0009;
+}
+.hosted-recovery-panel dialog input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0.25rem 0 1rem;
+}
+.hosted-recovery-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.hosted-recovery-actions a {
+  color: #f3c878;
+}

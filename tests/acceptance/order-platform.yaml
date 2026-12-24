@@ -1,0 +1,96 @@
+format: archie-model
+version: 1
+theme: archie-light-1
+name: Order platform
+focalSystem: order-platform
+elements:
+  - id: customer
+    kind: person
+    name: Customer
+    responsibility: Places orders
+  - id: order-platform
+    kind: system
+    name: Order platform
+    responsibility: Sells things
+  - id: payments
+    kind: system
+    name: Payments provider
+    responsibility: Takes payments
+  - id: storefront
+    kind: container
+    name: Storefront
+    responsibility: Web UI
+    technology: Next.js
+  - id: orders-api
+    kind: container
+    name: Orders API
+    responsibility: Order operations
+    technology: Java / Spring
+  - id: orders-database
+    kind: container
+    name: Orders database
+    responsibility: Stores orders
+    shape: cylinder
+  - id: session-cache
+    kind: container
+    name: Session cache
+    responsibility: Caches sessions
+    technology: Redis
+  - id: cart-view
+    kind: component
+    name: Cart view
+    responsibility: ""
+  - id: checkout-client
+    kind: component
+    name: Checkout client
+    responsibility: ""
+  - id: order-controller
+    kind: component
+    name: Order controller
+    responsibility: ""
+  - id: order-service
+    kind: component
+    name: Order service
+    responsibility: ""
+relationships: []
+diagrams:
+  - id: context
+    kind: context
+    title: System context
+    placements:
+      - { element: customer, x: 80, y: 80 }
+      - { element: order-platform, x: 400, y: 200 }
+      - { element: payments, x: 720, y: 80 }
+    relationships: []
+  - id: containers-order-platform
+    kind: container
+    title: Order platform containers
+    scope: { element: order-platform }
+    placements:
+      - { element: storefront, x: 80, y: 80 }
+      - { element: orders-api, x: 600, y: 80 }
+      - { element: orders-database, x: 1160, y: 80 }
+      - { element: session-cache, x: 80, y: 400 }
+    relationships: []
+  - id: components-storefront
+    kind: component
+    title: Storefront components
+    scope: { element: storefront }
+    placements:
+      - { element: cart-view, x: 80, y: 80 }
+      - { element: checkout-client, x: 400, y: 80 }
+    relationships: []
+  - id: components-orders-api
+    kind: component
+    title: Orders API components
+    scope: { element: orders-api }
+    placements:
+      - { element: order-controller, x: 80, y: 80 }
+      - { element: order-service, x: 400, y: 80 }
+    relationships: []
+  - id: components-session-cache
+    kind: component
+    title: Session cache components
+    scope: { element: session-cache }
+    placements: []
+    relationships: []

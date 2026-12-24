@@ -1,0 +1,96 @@
+# Archie v1 product specification
+
+Archie is a WYSIWYG C4 architecture drawing system for software engineers, architects, and external agents. A person can document an existing system or design a proposed one on the canvas. On desktop, an agent can start with a description of a system, draw its entire architecture in front of the user, inspect the result, and correct it. Even the code-level design can be drawn before anyone has written source code.
+
+## Release scope
+
+This specification describes the v1 product target. See the [release qualification checklist](../release/v1-qualification-matrix.md) for the checks needed before making platform support claims.
+
+| Capability | Hosted web app | Windows, macOS, and Linux desktop apps |
+| --- | --- | --- |
+| Visual authoring | All seven C4 diagram types, navigator, layout tools, lint, themes, and diagram exports | Same |
+| Model storage | Private models in an individual account, stored by the web service | Editable files at paths chosen by the user, accessible without an account |
+| Working offline | Continue an open editing session after disconnection and recover pending work in the same browser | Start and finish a session entirely offline, including work with a local agent |
+| External agent authoring | — | Live authoring through Archie’s Model Context Protocol (MCP) interface |
+| Sharing | Import and export independent model files. Export diagrams as SVG, PNG, or printable PDF | Same |
+
+People author visually. Sharing an editable model means transferring a file. Simultaneous multi-person editing, hosted MCP authoring, prompting an agent inside Archie, customer-hosted web deployments, a supported hand-editing workflow, element duplication, and user-created theme packages are outside v1.
+
+## What the user saves
+
+A **Model** is one self-contained architecture. It contains the architectural elements, hierarchy, relationships, diagrams, and their authored appearance. A **Diagram** is one drawing within a model. Each element and relationship has a stable, human-readable identifier that an author can choose. Renaming an element or moving a component to another container preserves its identity. Placing an existing element on another diagram reuses it. Creating a new element gives it its own identity.
+
+Names, responsibilities, technologies, hierarchy membership, and architectural relationship endpoints are shared facts. Each diagram owns its selection of elements and its presentation. Positions, dimensions, arrow paths, label positions, and colour overrides belong to the entities as drawn on that diagram. For example, renaming a container updates its name in its structural diagram, dynamic diagrams that reference it, and deployment instances. Moving or colouring it in one drawing affects that drawing alone.
+
+## C4 diagrams
+
+Authors can use any subset of the seven diagram types and save a model at any stage of completion. C4 guides the meaning of the diagrams and their notation. [C4 diagram types](https://c4model.com/diagrams) · [Notation](https://c4model.com/diagrams/notation) · [Diagram review checklist](https://c4model.com/diagrams/checklist)
+
+| Diagram | What an author can express and navigate |
+| --- | --- |
+| System context | A focal software system, people in relevant roles, neighbouring systems, and their directed interactions. From a single context diagram, the author can drill into **any** software system shown, including a neighbouring system, and develop its internals. |
+| Container | One diagram per software system. Draw its applications and data stores, their responsibilities and technologies, their relationships, and external participants that interact with them. Describe the communication and its protocol or mechanism when known. |
+| Component | One diagram per container. Draw units of functionality, their responsibilities, interfaces and collaborators, and the people, systems, or containers they interact with. |
+| Code | One diagram per component. Draw the internal design using the constructs appropriate to it, such as classes and interfaces, functions and types, or tables and keys. Show their relationships and, where useful, attributes or signatures. A proposed interface and the class that implements it can be drawn without a source repository. |
+| System landscape | Several named diagrams can show different organisational scopes. Each has its own selection and layout and can refer to the same people and systems as another landscape. |
+| Dynamic | Several named diagrams can show different features or use cases. The author chooses numbered arrows between freely positioned participants or a sequence diagram with lifelines. The chosen style is fixed for that diagram. Authors can add, edit, reorder, or remove steps. Arrow numbers or message positions show the authored order. |
+| Deployment | One diagram per named environment. Place instances of systems or containers on deployment nodes, nest nodes, and draw infrastructure such as a load balancer and its connections. Move an instance between nodes or change its count in that environment. Show identical replicas with a count or place instances individually when their location matters. Three hosts with four container instances each represent twelve instances on three hosts. |
+
+## Authoring and acceptance criteria
+
+### Drawing and maintaining an architecture
+
+1. **As an architect, I want to drill into an incomplete design so that I can develop it in place.** A new model opens on a system context diagram. I can place and describe people and systems, connect them, and double-click a system to draw its first container inside its labelled boundary. Double-clicking a container reveals its components, and double-clicking a component reveals its code diagram. The surrounding context stays visible during in-place expansion. Going up one level returns to the parent. Collapse restores positions temporarily displaced by expansion and preserves deliberate layout changes. The navigator lets me browse the model and open its structural and supporting diagrams directly.
+
+2. **As an engineer, I want to trace a high-level relationship to the participants that carry it out.** A relationship has a source, target, direction, and description. Expanding a boundary subdues its parent arrow and reveals the child arrows the author associated with it. Selecting the parent lets me connect it to one or more participants inside the boundary. Each child keeps its own endpoints and label and can have children at the next level. Collapse and re-expansion recover that grouping. Deleting just the summary arrow preserves the detailed relationships whose endpoints survive. Undo restores their grouping.
+
+3. **As an architect, I want several diagrams to describe the same design as it evolves.** I can place an existing element in a diagram, draw a new system while authoring a dynamic interaction, or move an existing component between containers. The new system is available elsewhere in the model, and I choose where else to draw it. The moved component keeps its identity, code diagram, and relationships. Archie identifies relationship detail that needs review because of the changed boundary. In a dynamic diagram, I can draw two distinct interactions between the same participants, reorder them, and edit their labels independently. Those steps belong to the dynamic diagram and require no corresponding arrow on a higher-level diagram.
+
+   I can create, name, reopen, rename, and delete a landscape, dynamic, or deployment diagram. Deleting a dynamic diagram removes its steps and layout, while the model retains the participants and their uses in other diagrams. Deleting a deployment diagram likewise removes its environment-specific drawing and placements. One Undo restores the drawing with its contents. Structural diagrams remain accessible by drilling into the elements that own them.
+
+4. **As an author, I want control of the drawing so that readers can follow it.** I can position and resize elements, choose a straight, angled, or curved arrow path, and reposition its label while keeping the endpoints connected. I can pan and zoom to work on a large drawing. I can select several items, move them together, align their edges, and space them evenly in one action. A labelled visual group moves its members while preserving their arrangement. Ungrouping leaves them in place and preserves their C4 hierarchy. I can place explanatory notes beside elements or relationships. Adding new detail preserves the layout already authored unless I deliberately change it.
+
+5. **As an architect, I want consistent notation with control over the appearance of each diagram.** I choose one Archie-supplied theme for the model. Changing it updates colours and line styles across all diagrams. I can customise the appearance of elements and arrows, including colours, borders, and icons. A colour override on a depiction survives theme changes until I restore the theme colour there. Archie generates a diagram key from the notation in use. I can edit the entries and explain conventions and abbreviations. A line style has the meaning explained in that diagram’s key. The reader can identify elements and follow labelled arrows even when colours are difficult to distinguish.
+
+6. **As an author, I want to check a drawing and publish it at any stage.** The lint panel reports errors for the current diagram and identifies the affected items. Checks cover the diagram’s title and scope, its key, identification and responsibilities of architectural elements, and directional labels on relationships. Check technology or protocol descriptions where applicable and allow authors to identify a choice as undecided. A finding such as an unlabelled arrow remains visible until corrected. Findings permit saving, sharing the model, and exporting the drawing. SVG, PNG, and printable PDF reproduce the chosen diagram’s authored layout, visible detail, theme, overrides, title, and key.
+
+7. **As an author, I want to distinguish simplifying a drawing from retiring part of a system.** Removing an element from a diagram removes its participation there. Its model definition and uses elsewhere survive. Before deleting an element from the model, Archie shows the owned descendants and structural diagrams that will be deleted, and the relationships, interactions, and deployment instances affected across other diagrams. Confirmation applies the whole deletion together. Unrelated content in supporting diagrams survives. One Undo restores the removed hierarchy, references, diagrams, and layouts. A desktop agent can review this same impact and confirm through MCP.
+
+### Working with a desktop agent
+
+8. **As a desktop user, I want to watch an external agent design a system from requirements.** I connect it to the running local app. With no model open, it can create a model and its first context diagram becomes visible immediately. Otherwise I choose the existing model it can work on. It can inspect the entire active model and create or activate diagrams within it. Through MCP it can author all seven diagram types and control the full drawing, including placement, size, connections, arrow paths, labels, groups, notes, and multi-element layout. It places the content itself and each accepted edit appears live. It can inspect its work, detect that one element obscures another, reposition it, and inspect the corrected drawing. Diagram lint findings are also available to it. The inspection mechanism is an engineering choice.
+
+9. **As the person sharing the canvas with the agent, I want control over where it can edit.** I can follow the agent as it activates the next diagram. I can stop following and navigate independently. If I navigate to another diagram, the agent must pause work on the one I left. An edit targeting that now-inactive diagram returns an MCP error and changes neither drawing. Model-wide consequences of an allowed edit still apply, such as propagation of an element rename. Unopened library models are outside the agent’s scope. I can disconnect the agent and keep editing. Quitting desktop Archie ends local MCP access.
+
+   Returning to the previous diagram or explicitly asking the agent to resume there lets it continue. A rejected edit stays rejected. Before retrying, the agent checks the active diagram and its current model revision. An automatic retry cannot take the canvas away from the diagram I selected.
+
+10. **As an author, I want to keep or reverse individual changes from either author.** Each model has one ordered edit history during the session. One completed canvas action or one successful model-changing MCP call contributes one entry. Undo names and reverses the latest entry. Redo reapplies an undone edit until a new edit clears the redo history. Closing the app clears both histories. Saved work persists. On both platforms, if two edits use the same model revision, the first save succeeds and the stale edit is rejected in full. The author can inspect the current model before retrying. Reading a model, rejecting a stale edit, or rejecting an inactive-diagram edit leaves history intact.
+
+### Saving, transferring, and recovering work
+
+11. **As a desktop author, I want my native model file to work offline and live alongside a project.** Creating, opening, inspecting, editing, and saving a model work without an account or internet connection. This also applies to a locally running agent. I choose the location on first save. After that, completed human and agent edits autosave to that file. Opening an existing file edits it in place. Save As writes an independent copy. If another program changes the file on disk, Archie pauses autosave so I can load the disk version or save my open work separately. Removing an entry from the local library leaves the file at its existing path.
+
+    If a save fails, the last successfully saved file remains readable. Archie identifies the unsaved edits, keeps the work available in the open app, and lets me retry or save elsewhere. If I try to close with unsaved work, I can return to the drawing, save it, or explicitly discard it.
+
+12. **As a web author, I want a private model library that survives connectivity interruptions.** I can sign up independently, sign in, recover account access, and create, name, open, edit, and delete my own hosted models. Deleting a hosted model requires confirmation identifying the model and its diagrams. While disconnected, I can keep editing an open model and see which edits are waiting to be saved. Reopening Archie in the same browser recovers pending work with a fresh undo history. When connectivity returns, the pending edits save to my account if the stored model is still at the starting revision. If it changed, I can preserve my pending work as an independent model while retaining the stored version.
+
+13. **As an engineer, I want to send one editable file to someone on either platform.** The file format must be well-defined and readable by humans and agents. YAML is the working format for v1. Someone reading the file can identify systems, containment, relationships, and how each diagram is drawn. It carries stable identifiers and references, all seven diagram types in use, the theme, and the geometry and appearance of drawn entities. It preserves hierarchy, arrow groupings, ordered interactions, deployment placements and counts, notes, groups, colour overrides, and diagram keys. A recipient can open or import it on a different machine, including offline desktop, and continue editing with the same content and appearance. Import creates an independent model. Supported older files retain their authored content. A malformed or incompatible file produces a useful error before it can overwrite a working model or the source file. In-memory edit history stays with its session.
+
+## End-to-end release acceptance
+
+Use the same author-defined model on desktop and web so changes in meaning or layout are visible. Verify through the normal editor, the desktop MCP interface, the editable file, and the exported drawings. These are product acceptance scenarios for the finished system.
+
+The [Gherkin acceptance suite](../../features/README.md) breaks these exercises into independent examples and maps them to the product stories.
+
+| Exercise | Observable result |
+| --- | --- |
+| Design from a blank canvas | Give a desktop agent only the requirements for a proposed architecture. Watch it place a person, a focal system and a neighbouring system, connect them, drill into either system, define containers and components, and draw a component’s classes and interfaces. The agent detects and fixes a deliberately obscured element. A person can perform the same authoring operations in the visual editor. |
+| Tell several stories about that design | Create two landscapes, a dynamic diagram in each style, and deployment diagrams for two environments. Draw two distinct interaction steps between the same participants even with no matching static arrow. Rename a shared container once. Its name updates everywhere while diagram-specific colours, interaction labels, step sequence, and deployment placement survive. |
+| Retain human control | While the agent edits a diagram, navigate to another diagram and attempt the pending edit against the first one. Verify the MCP error, both drawings, and undo history. Also try a stale edit to the active diagram. Disconnect the agent, continue editing manually, and undo and redo one accepted agent edit within the session. |
+| Rearrange and retire part of the model | Align three containers in one operation. Expand and collapse a system that displaces a neighbour. Move a component with a code diagram to another container. Delete a parent arrow alone. Then delete a container and inspect the impact before confirming. Undo each change and check the original identities, relationships, geometry, and groupings. |
+| Hand the work to another author | Customise a colour in just one diagram, change the model theme, and edit its key. Save, reopen, transfer desktop to web and back, and export that drawing in all three formats. Check its appearance and all model references. An edit in an imported copy affects only that copy. Repeat a save and export with an outstanding lint finding. |
+| Recover interrupted work | Replace an open desktop file externally and preserve both versions. Make the desktop save location unwritable and recover the edits with Save As. Disconnect an editing browser, make changes, close it, reopen in the same browser, and reconnect. Test both an unchanged hosted model and one changed elsewhere. Recovered edits remain identifiable and the user can keep both versions on conflict. |
+
+Release acceptance includes navigating, editing, saving, and watching live drawing as a model grows. Exercise these workflows on increasingly large, representative projects. Model size is governed by available resources. Engineering owns the detailed file schema, rendering and persistence design, MCP tool shapes, and inspection mechanism within the observable requirements above.
+
+The [project glossary](../../GLOSSARY.md) defines Archie’s terms. The [decision records](../adr/) give the rationale for the behaviours specified here.

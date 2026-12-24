@@ -1,0 +1,31 @@
+# Earlier version-1 style: no YAML directive, legacy bundled theme,
+# and default shape/technology omitted on both elements.
+format: archie-model
+version: 1
+name: Earlier container drawing
+theme: archie-light-1
+focalSystem: system-a
+elements:
+  - id: system-a
+    kind: system
+    name: System A
+    responsibility: ""
+  - id: application-c
+    kind: container
+    name: Application C
+    responsibility: ""
+relationships: []
+diagrams:
+  - id: context
+    kind: context
+    title: System context
+    placements:
+      - { element: system-a, x: 260, y: 140 }
+    relationships: []
+  - id: containers-system-a
+    kind: container
+    title: System A containers
+    scope: { element: system-a }
+    placements:
+      - { element: application-c, x: 80, y: 100 }
+    relationships: []

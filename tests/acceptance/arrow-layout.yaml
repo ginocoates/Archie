@@ -1,0 +1,44 @@
+format: archie-model
+version: 1
+theme: archie-light-1
+name: Arrow layout
+focalSystem: system-b
+elements:
+  - { id: system-b, kind: system, name: System B, responsibility: Handles orders }
+  - { id: application-c, kind: container, name: Application C, responsibility: Sends requests }
+  - { id: application-b, kind: container, name: Application B, responsibility: Receives requests }
+  - {
+      id: data-store-b,
+      kind: container,
+      shape: cylinder,
+      name: Data Store B,
+      responsibility: Stores orders,
+    }
+relationships:
+  - { id: sends, source: application-c, target: application-b, label: Sends a request }
+diagrams:
+  - id: context
+    kind: context
+    title: System context
+    placements:
+      - { element: system-b, x: 430, y: 190 }
+    relationships: []
+  - id: containers-system-b
+    kind: container
+    title: System B containers
+    scope: { element: system-b }
+    placements:
+      - { element: application-c, x: 145, y: 145 }
+      - { element: application-b, x: 640, y: 200 }
+      - { element: data-store-b, x: 385, y: 230 }
+    relationships: [sends]
+    arrowLayouts:
+      - arrow: sends
+        label: { x: 385, y: 180 }
+  - id: landscape-a
+    kind: landscape
+    title: Landscape A
+    placements:
+      - { element: application-c, x: 145, y: 145 }
+      - { element: application-b, x: 640, y: 200 }
+    relationships: [sends]

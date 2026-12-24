@@ -1,0 +1,37 @@
+# Ticket #13 named-landscape fixture: a bare system context (Person A, System
+# A, System B, System D) and no landscapes, so every landscape in the suite is
+# created, populated and maintained through the real UI. Frozen fixtures are
+# never edited; this is #13's own fixture.
+format: archie-model
+version: 1
+theme: archie-light-1
+name: Landscape fixture
+focalSystem: system-a
+elements:
+  - id: person-a
+    kind: person
+    name: Person A
+    responsibility: Requests the service
+  - id: system-a
+    kind: system
+    name: System A
+    responsibility: Provides the service under test
+  - id: system-b
+    kind: system
+    name: System B
+    responsibility: Provides a related service
+  - id: system-d
+    kind: system
+    name: System D
+    responsibility: A neighbouring system in scope A
+relationships: []
+diagrams:
+  - id: context
+    kind: context
+    title: System context
+    placements:
+      - { element: person-a, x: 80, y: 120 }
+      - { element: system-a, x: 420, y: 120 }
+      - { element: system-b, x: 760, y: 120 }
+      - { element: system-d, x: 80, y: 420 }
+    relationships: []

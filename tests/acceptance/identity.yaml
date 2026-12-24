@@ -1,0 +1,23 @@
+format: archie-model
+version: 1
+theme: archie-light-1
+name: Model A
+focalSystem: system-a
+elements:
+  - id: system-a
+    kind: system
+    name: System A
+    responsibility: Handles requests
+relationships: []
+diagrams:
+  - id: context
+    kind: context
+    title: System context
+    placements:
+      - { element: system-a, x: 320, y: 200 }
+    relationships: []
+  - id: second
+    kind: landscape
+    title: Second drawing
+    placements: []
+    relationships: []

@@ -1,0 +1,29 @@
+{
+  "name": "@archie/desktop",
+  "version": "0.1.1",
+  "description": "Offline C4 drawing editor",
+  "author": "Archie",
+  "productName": "Archie",
+  "private": true,
+  "main": "dist/main.cjs",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "make": "pnpm run build && node scripts/make.mjs",
+    "start": "electron ."
+  },
+  "dependencies": {
+    "@archie/editor": "workspace:*",
+    "@archie/model": "workspace:*",
+    "react": "19.1.10",
+    "react-dom": "19.1.10",
+    "zod": "3.25.76"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "@electron-forge/cli": "7.10.2",
+    "@electron-forge/maker-zip": "7.10.2",
+    "@electron-forge/maker-squirrel": "7.10.2",
+    "@electron-forge/maker-deb": "7.10.2",
+    "@electron-forge/maker-dmg": "7.10.2"
+  }
+}

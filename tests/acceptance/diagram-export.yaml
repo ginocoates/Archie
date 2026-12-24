@@ -1,0 +1,71 @@
+format: archie-model
+version: 1
+name: Diagram export example
+theme: archie-light-1
+focalSystem: system-a
+elements:
+  - { id: shopper, kind: person, name: Person A, responsibility: Sends input }
+  - { id: system-a, kind: system, name: System A, responsibility: Serves shoppers }
+  - { id: ext, kind: system, name: External system, responsibility: Returns data }
+  - {
+      id: app-a,
+      kind: container,
+      name: Application B,
+      responsibility: Stores orders,
+      technology: PostgreSQL,
+    }
+  - {
+      id: app-c,
+      kind: container,
+      name: Application C,
+      responsibility: Private hidden detail,
+      technology: TypeScript,
+    }
+  - {
+      id: archive,
+      kind: container,
+      shape: cylinder,
+      name: Archive,
+      responsibility: Archival storage,
+      technology: SQLite,
+    }
+relationships:
+  - { id: shopper-input, source: shopper, target: system-a, label: Sends input }
+  - { id: request, source: app-a, target: app-c, label: Requests data, protocol: HTTPS }
+  - { id: incomplete, source: app-c, target: archive, label: "" }
+diagrams:
+  - id: context
+    kind: context
+    title: Order context
+    scopeText: Customer inputs
+    placements:
+      - { element: shopper, x: 170, y: 180 }
+      - { element: system-a, x: 560, y: 180 }
+      - { element: ext, x: 980, y: 180 }
+    relationships: [shopper-input]
+  - id: view-a
+    kind: container
+    title: View A
+    scope: { element: system-a }
+    scopeText: Order storage
+    placements:
+      - { element: app-a, x: 170, y: 250, fill: "#d16b32" }
+      - { element: app-c, x: 760, y: 250 }
+      - { element: archive, x: 1350, y: 440, icon: database }
+    relationships: [request, incomplete]
+    arrowLayouts:
+      - { arrow: request, route: curved, label: { x: 470, y: 180 }, lineStyle: dashed }
+    notes:
+      - { id: note-a, text: "External interface under review 東京", x: 760, y: 410 }
+    key:
+      explanations:
+        fill-d16b32: Reviewed
+        icon-database: Durable storage
+      notes: [EXT means external system]
+  - id: oversized
+    kind: landscape
+    title: Oversized landscape
+    placements:
+      - { element: system-a, x: 180, y: 180 }
+      - { element: ext, x: 7900, y: 180 }
+    relationships: []

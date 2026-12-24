@@ -1,0 +1,45 @@
+format: archie-model
+version: 1
+theme: archie-light-1
+name: Ancestor context fixture
+focalSystem: system-a
+elements:
+  - { id: person-a, kind: person, name: Shopper, responsibility: Places an order }
+  - { id: system-a, kind: system, name: System A, responsibility: Handles orders }
+  - { id: payments, kind: system, name: Payments, responsibility: Charges cards }
+  - { id: app, kind: container, name: Storefront, responsibility: Takes requests }
+  - { id: orders, kind: component, name: Orders, responsibility: Creates orders }
+  - { id: stock, kind: component, name: Stock, responsibility: Tracks inventory }
+relationships:
+  - { id: places, source: person-a, target: system-a, label: Places orders }
+  - { id: checks-stock, source: orders, target: stock, label: Checks stock }
+diagrams:
+  - id: context
+    kind: context
+    title: System context
+    placements:
+      - { element: person-a, x: 110, y: 155 }
+      - { element: system-a, x: 430, y: 155 }
+      - { element: payments, x: 750, y: 155 }
+    relationships: [places]
+  - id: containers-system-a
+    kind: container
+    title: System A containers
+    scope: { element: system-a }
+    placements:
+      - { element: app, x: 410, y: 150 }
+    relationships: []
+  - id: components-app
+    kind: component
+    title: Storefront components
+    scope: { element: app }
+    placements:
+      - { element: orders, x: 120, y: 155 }
+      - { element: stock, x: 405, y: 155 }
+    relationships: [checks-stock]
+  - id: code-orders
+    kind: code
+    title: Orders code
+    scope: { element: orders }
+    placements: []
+    relationships: []
